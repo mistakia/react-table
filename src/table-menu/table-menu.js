@@ -25,7 +25,11 @@ import { table_context } from '#src/table-context'
 
 import './table-menu.styl'
 
-function build_export_headers({ table_state, all_columns }) {
+function build_export_headers({
+  table_state,
+  all_columns,
+  format_row_axis_value
+}) {
   const headers = []
   const seen = new Set()
   const push = (header) => {
@@ -83,6 +87,9 @@ function build_export_headers({ table_state, all_columns }) {
   for (const row_axis of table_state.row_axes || []) {
     push({
       row_key: row_axis,
+      export_value: format_row_axis_value
+        ? ({ row }) => format_row_axis_value({ row_axis, row })
+        : undefined,
       accessorKey: row_axis,
       column_index: 0
     })
@@ -98,7 +105,8 @@ const TableMenu = ({
   selected_view,
   reset_cache,
   clear_local_cache,
-  menu_items
+  menu_items,
+  format_row_axis_value = null
 }) => {
   const { shorten_url, share_link_pathname, get_export_api_url } =
     useContext(table_context)
@@ -220,7 +228,11 @@ const TableMenu = ({
   }
 
   const handle_export_csv = () => {
-    const headers = build_export_headers({ table_state, all_columns })
+    const headers = build_export_headers({
+      table_state,
+      all_columns,
+      format_row_axis_value
+    })
     const download_data = data.map((row) => {
       const row_data = {}
       for (const header of headers) {
@@ -241,7 +253,11 @@ const TableMenu = ({
   }
 
   const handle_export_json = () => {
-    const headers = build_export_headers({ table_state, all_columns })
+    const headers = build_export_headers({
+      table_state,
+      all_columns,
+      format_row_axis_value
+    })
     const download_data = data.map((row) => {
       const row_data = {}
       for (const header of headers) {
@@ -263,7 +279,11 @@ const TableMenu = ({
   }
 
   const handle_export_markdown = () => {
-    const headers = build_export_headers({ table_state, all_columns })
+    const headers = build_export_headers({
+      table_state,
+      all_columns,
+      format_row_axis_value
+    })
     const download_data = data.map((row) => {
       const row_data = {}
       for (const header of headers) {
@@ -333,7 +353,11 @@ const TableMenu = ({
       }
 
       for (const row_axis of table_state.row_axes || []) {
-        row_data.push(row[row_axis] || '')
+        row_data.push(
+          (format_row_axis_value
+            ? format_row_axis_value({ row_axis, row })
+            : row[row_axis]) || ''
+        )
       }
 
       const column_indices = {}
@@ -608,7 +632,8 @@ TableMenu.propTypes = {
       is_checked: PropTypes.bool.isRequired,
       on_change: PropTypes.func.isRequired
     })
-  )
+  ),
+  format_row_axis_value: PropTypes.func
 }
 
 export default React.memo(TableMenu)

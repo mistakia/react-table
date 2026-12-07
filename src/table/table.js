@@ -173,6 +173,11 @@ export default function Table({
   rank_aggregation_presets = null,
   disable_row_axes = false,
   row_axes_label = 'Row axes',
+  // How a row axis cell reads, as ({ row_axis, row }) => value. An axis whose
+  // value alone is ambiguous -- a week number shared by a regular-season and a
+  // postseason week -- needs a field beside it to read; null shows the raw
+  // value, which is what every axis showed before. Exports read it too.
+  format_row_axis_value = null,
   no_row_axes_available_label = 'No row axes available for selected columns',
   style = {},
   percentiles = {},
@@ -564,6 +569,9 @@ export default function Table({
           id: row_axis,
           header_label: get_row_axis_label({ row_axis, all_columns }),
           is_split: true,
+          format_row_axis_value: format_row_axis_value
+            ? (row) => format_row_axis_value({ row_axis, row })
+            : null,
           size: 70
         })
       )
@@ -572,7 +580,7 @@ export default function Table({
       header: row_axes_label,
       columns
     })
-  }, [row_axes_key, row_axes_label, all_columns])
+  }, [row_axes_key, row_axes_label, all_columns, format_row_axis_value])
 
   const table_columns = useMemo(
     () =>
@@ -1118,7 +1126,8 @@ export default function Table({
                   table_username,
                   reset_cache,
                   clear_local_cache,
-                  menu_items
+                  menu_items,
+                  format_row_axis_value
                 }}
               />
               {selected_view.search && (
@@ -1432,6 +1441,7 @@ Table.propTypes = {
   metadata: PropTypes.object,
   disable_row_axes: PropTypes.bool,
   row_axes_label: PropTypes.string,
+  format_row_axis_value: PropTypes.func,
   no_row_axes_available_label: PropTypes.string,
   enable_validation_warnings: PropTypes.bool,
   row_highlights: PropTypes.object,

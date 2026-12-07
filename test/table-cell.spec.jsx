@@ -163,3 +163,26 @@ describe('TableCell with a sort-less table_state', () => {
     )
   })
 })
+
+describe('TableCell row axis value', () => {
+  it('renders a split cell as its raw axis value when no formatter is set', async () => {
+    const container = await render_cell({
+      value: 2,
+      columnDef: { is_split: true }
+    })
+    expect(container.querySelector('.cell-content').textContent).to.equal('2')
+  })
+
+  it('renders a split cell through columnDef.format_row_axis_value', async () => {
+    const container = await render_cell({
+      value: 2,
+      columnDef: {
+        is_split: true,
+        format_row_axis_value: (row) => `POST ${row.stat}`
+      }
+    })
+    expect(container.querySelector('.cell-content').textContent).to.equal(
+      'POST 2'
+    )
+  })
+})
