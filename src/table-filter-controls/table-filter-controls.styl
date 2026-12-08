@@ -117,46 +117,19 @@
     width 100%
     min-width 0
 
-  .filter-item-operator-control
-  .filter-item-value-control
-    .MuiOutlinedInput-root
-      background $rt_bg
-      border-radius $rt_radius_sm
-      font-size $rt_font_size_md
-      color $rt_text
-      transition box-shadow $rt_transition
+  // The operator select and the value box sit at the value picker's 32px,
+  // on the subtle rule, at the row's text size.
+  .filter-item-operator-control .rt-select__select
+  .filter-item-value-control .rt-text-field__box
+    height 32px
+    border-color $rt_border_subtle
+    font-size $rt_font_size_md
 
-      .MuiOutlinedInput-notchedOutline
-        border-color $rt_border_subtle
-        transition border-color $rt_transition
+    &:hover
+      border-color $rt_border
 
-      &:hover .MuiOutlinedInput-notchedOutline
-        border-color $rt_border
-
-      &.Mui-focused .MuiOutlinedInput-notchedOutline
-        border-color $rt_accent
-        border-width 1px
-
-      &.Mui-focused
-        box-shadow $rt_focus_ring
-
-    .MuiSelect-select
-    .MuiOutlinedInput-input
-      padding 6px 10px
-      min-height 20px
-      font-size $rt_font_size_md
-      line-height 1.4
-      color $rt_text
-
-    .MuiSelect-select
-      padding-right 28px
-
-    .MuiSelect-icon
-      color $rt_text_subtle
-      transition color $rt_transition
-
-    .MuiOutlinedInput-root:hover .MuiSelect-icon
-      color $rt_text_muted
+  .filter-item-value-control .rt-text-field__input
+    font-size $rt_font_size_md
 
   .filter-item-value-placeholder
     color $rt_text_disabled
@@ -190,11 +163,14 @@
     flex 0 0 32px
 
   .filter-item-action
+    width 28px
+    height 28px
+    font-size 20px
     color $rt_text_muted
-    padding 4px
-    &.Mui-disabled
+    &:disabled
       color $rt_text_disabled
       opacity 0.35
+      pointer-events none
     &:hover
       background $rt_button_hover_bg
       color $rt_text
@@ -203,10 +179,8 @@
     color $rt_remove
     background rt_fade($rt_remove, 8)
 
-  .filter-item-bulk-checkbox
-    padding 4px
-    &.Mui-disabled
-      opacity 0.35
+  .filter-item-bulk-checkbox:has(:disabled)
+    opacity 0.35
 
   .filter-item-show-in-table
     color $rt_accent_text
@@ -222,47 +196,6 @@
   flex 0 1 auto
   min-height 0
   max-height 100%
-
-// --- Styled MUI Menu for operator dropdown (portaled, hence global) ---
-.rt-select-menu
-  .MuiPaper-root
-    border 1px solid $rt_modal_border
-    box-shadow $rt_modal_shadow
-    border-radius $rt_radius
-    margin-top 4px
-    background $rt_bg
-
-  .MuiList-root
-    padding $rt_space_xs 0
-
-.rt-menu-item.MuiMenuItem-root
-  position relative
-  font-size $rt_font_size_md
-  color $rt_text
-  padding 6px $rt_space 6px $rt_space_lg
-  min-height 32px
-  transition background $rt_transition
-
-  &:hover
-    background $rt_bg_hover
-
-  &.Mui-selected
-    background $rt_accent_subtle
-    color $rt_accent_text
-    font-weight 500
-
-    &:hover
-      background $rt_accent_subtle
-
-    &:before
-      content ''
-      position absolute
-      left 0
-      top 4px
-      bottom 4px
-      width 3px
-      background $rt_accent
-      border-radius 0 2px 2px 0
 
 // --- Custom value picker (replaces MUI Select for value field) ---
 .rt-value-picker
@@ -307,9 +240,14 @@
   &.-open .rt-value-picker-trigger-icon
     transform rotate(180deg)
 
-// Portaled — global selector
-.rt-value-picker-popper
-  z-index var(--rt-z-popper)
+// Portaled, hence global. The picker panel draws its own frame, so the
+// popper around it draws none.
+.rt-popper.rt-value-picker-popper
+  border 0
+  border-radius 0
+  background transparent
+  box-shadow none
+  overflow visible
 
 .rt-value-picker-trigger-entry
   display inline-flex

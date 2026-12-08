@@ -9,46 +9,22 @@
   overflow-y auto
   padding $rt_space_sm
 
-// Shared MUI outlined-input treatment for the preset picker, the per-item
-// column picker, and the weight field — mirrors table-filter-controls so the
-// rank panel reads as the same design system.
+// The preset picker, the per-item column picker and the weight field share
+// the filter panel's treatment: the subtle rule, the row's text size.
 .table-rank-aggregation-presets
 .rank-item-column
 .rank-item-weight
-  .MuiOutlinedInput-root
-    background $rt_bg
-    border-radius $rt_radius_sm
+  .rt-combobox__field
+  .rt-text-field__box
+    border-color $rt_border_subtle
     font-size $rt_font_size_md
-    color $rt_text
-    transition box-shadow $rt_transition
 
-    .MuiOutlinedInput-notchedOutline
-      border-color $rt_border_subtle
-      transition border-color $rt_transition
-
-    &:hover .MuiOutlinedInput-notchedOutline
+    &:hover
       border-color $rt_border
 
-    &.Mui-focused .MuiOutlinedInput-notchedOutline
-      border-color $rt_accent
-      border-width 1px
-
-    &.Mui-focused
-      box-shadow $rt_focus_ring
-
-  .MuiInputLabel-root
+  .rt-combobox__input
+  .rt-text-field__input
     font-size $rt_font_size_md
-    color $rt_text_subtle
-
-    &.Mui-focused
-      color $rt_accent
-
-  .MuiOutlinedInput-input
-    padding 6px 10px
-    min-height 20px
-    font-size $rt_font_size_md
-    line-height 1.4
-    color $rt_text
 
 .table-rank-aggregation-presets
   margin-bottom $rt_space_sm
@@ -75,18 +51,15 @@
   align-items center
   justify-content center
 
-  .MuiIconButton-root
+  .rt-icon-button
+    width 28px
+    height 28px
+    font-size 18px
     color $rt_text_muted
-    padding $rt_space_xs
-    transition background $rt_transition, color $rt_transition
 
     &:hover
       color $rt_destructive
       background $rt_destructive_subtle
-
-  .MuiSvgIcon-root
-    width 18px
-    height 18px
 
 .table-rank-aggregation-add
   padding-top $rt_space_sm
@@ -104,10 +77,6 @@
   color $rt_text_muted
   background $rt_bg_hover
   transition border-color $rt_transition, background $rt_transition, color $rt_transition
-
-  .MuiSvgIcon-root
-    width 16px
-    height 16px
 
   &:hover
     border-color $rt_border

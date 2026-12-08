@@ -8,19 +8,13 @@ import React, {
 } from 'react'
 import ParametersEditor from '#src/parameters-editor'
 import PropTypes from 'prop-types'
-import MenuItem from '@mui/material/MenuItem'
-import Select from '@mui/material/Select'
-import FormControl from '@mui/material/FormControl'
-import CloseIcon from '@mui/icons-material/Close'
-import TextField from '@mui/material/TextField'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import ExpandLessIcon from '@mui/icons-material/ExpandLess'
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
-import VisibilityIcon from '@mui/icons-material/Visibility'
-import IconButton from '@mui/material/IconButton'
-import Tooltip from '@mui/material/Tooltip'
-import ClickAwayListener from '@mui/material/ClickAwayListener'
-import { Popper } from '@mui/base/Popper'
+import Select from '../primitives/select/index.js'
+import TextField from '../primitives/text-field/index.js'
+import IconButton from '../primitives/icon-button/index.js'
+import Tooltip from '../primitives/tooltip/index.js'
+import Popper from '../primitives/popper/index.js'
+import Checkbox from '../primitives/checkbox/index.js'
+import Icon from '../primitives/icon/index.js'
 
 import SelectPickerPanel, { render_icon } from '#src/select-picker-panel'
 import DurationInput from '#src/duration-input'
@@ -34,7 +28,6 @@ import {
 } from '#src/constants.mjs'
 import { get_string_from_object, resolve_column_params } from '#src/utils'
 import { coerce_where_value_for_operator } from '#src/utils/coerce-where-value-for-operator.mjs'
-import Checkbox from '@mui/material/Checkbox'
 
 const FilterItemOperator = ({
   where_item,
@@ -51,22 +44,22 @@ const FilterItemOperator = ({
   const available_operators = DATA_TYPE_OPERATORS[data_type] || []
   return (
     <div className='filter-item-left-operator'>
-      <FormControl size='small' className='filter-item-operator-control'>
-        <Select
-          size='small'
-          value={where_item.operator}
-          onChange={handle_operator_change}
-          labelId='operator-label'
-          variant='outlined'
-          defaultValue={DATA_TYPE_DEFAULT_OPERATORS[data_type]}
-          MenuProps={{ className: 'rt-select-menu' }}>
-          {available_operators.map((option) => (
-            <MenuItem key={option} value={option} className='rt-menu-item'>
-              {OPERATOR_MENU_OPTIONS.find((o) => o.value === option)?.label}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
+      <Select
+        full_width
+        aria-label='Operator'
+        className='filter-item-operator-control'
+        // MUI's Select fell back to its defaultValue when the item had no
+        // operator yet; the native select is always controlled, so the
+        // fallback is applied here.
+        value={where_item.operator ?? DATA_TYPE_DEFAULT_OPERATORS[data_type]}
+        on_change={(operator) =>
+          handle_operator_change({ target: { value: operator } })
+        }
+        options={available_operators.map((option) => ({
+          value: option,
+          label: OPERATOR_MENU_OPTIONS.find((o) => o.value === option)?.label
+        }))}
+      />
     </div>
   )
 }
@@ -148,9 +141,9 @@ const FilterItemValue = ({
   return (
     <div className='filter-item-left-value'>
       <TextField
-        size='small'
+        full_width
         placeholder='Value'
-        variant='outlined'
+        aria-label='Value'
         value={filter_value}
         onChange={handle_value_change}
         className='filter-item-value-control'
@@ -283,49 +276,39 @@ const FilterValuePicker = ({
     Array.isArray(column_value_groups) && column_value_groups.length > 0
 
   return (
-    <ClickAwayListener onClickAway={() => set_open(false)}>
-      <div className='filter-item-value-control rt-value-picker'>
-        <div
-          ref={anchor_ref}
-          className={get_string_from_object({
-            'rt-value-picker-trigger': true,
-            '-open': open,
-            '-empty': !display_entries
-          })}
-          onClick={() => set_open(!open)}>
-          <span className='rt-value-picker-trigger-text'>
-            {trigger_content}
-          </span>
-          <KeyboardArrowDownIcon
-            className='rt-value-picker-trigger-icon'
-            fontSize='small'
-          />
-        </div>
-        <Popper
-          className='rt-value-picker-popper'
-          open={open}
-          anchorEl={anchor_ref.current}
-          placement='bottom-start'
-          modifiers={[
-            {
-              name: 'preventOverflow',
-              enabled: true,
-              options: { padding: 16, altAxis: true, tether: false }
-            },
-            { name: 'flip', enabled: true, options: { padding: 16 } }
-          ]}>
-          <SelectPickerPanel
-            items={items}
-            value_groups={column_value_groups}
-            is_multi={is_multi}
-            on_select={handle_select}
-            on_select_all={handle_select_all}
-            on_clear={handle_clear}
-            width={!has_groups_tree ? anchor_width : undefined}
-          />
-        </Popper>
+    <div className='filter-item-value-control rt-value-picker'>
+      <div
+        ref={anchor_ref}
+        className={get_string_from_object({
+          'rt-value-picker-trigger': true,
+          '-open': open,
+          '-empty': !display_entries
+        })}
+        onClick={() => set_open(!open)}>
+        <span className='rt-value-picker-trigger-text'>{trigger_content}</span>
+        <Icon
+          name='keyboard-arrow-down'
+          className='rt-value-picker-trigger-icon'
+        />
       </div>
-    </ClickAwayListener>
+      <Popper
+        className='rt-value-picker-popper'
+        open={open}
+        anchor_el={anchor_ref.current}
+        on_close={() => set_open(false)}
+        placement='bottom-start'
+        viewport_pad={16}>
+        <SelectPickerPanel
+          items={items}
+          value_groups={column_value_groups}
+          is_multi={is_multi}
+          on_select={handle_select}
+          on_select_all={handle_select_all}
+          on_clear={handle_clear}
+          width={!has_groups_tree ? anchor_width : undefined}
+        />
+      </Popper>
+    </div>
   )
 }
 
@@ -602,14 +585,13 @@ export default function FilterItem({
           <Tooltip
             title='Show this column in the table'
             placement='top'
-            enterDelay={700}
-            enterNextDelay={300}>
+            enter_delay={700}>
             <span className='filter-item-slot'>
               <IconButton
-                size='small'
+                aria-label='Show this column in the table'
                 className='filter-item-action filter-item-show-in-table'
                 onClick={handle_show_in_table}>
-                <VisibilityIcon fontSize='small' />
+                <Icon name='visibility' />
               </IconButton>
             </span>
           </Tooltip>
@@ -622,11 +604,9 @@ export default function FilterItem({
                 : 'No parameters to bulk edit'
             }
             placement='top'
-            enterDelay={700}
-            enterNextDelay={300}>
+            enter_delay={700}>
             <span className='filter-item-slot'>
               <Checkbox
-                size='small'
                 className='filter-item-bulk-checkbox'
                 disabled={!has_column_params}
                 checked={selected_where_indexes.includes(where_index)}
@@ -652,33 +632,30 @@ export default function FilterItem({
               : 'No parameters for this filter'
           }
           placement='top'
-          enterDelay={700}
-          enterNextDelay={300}>
+          enter_delay={700}>
           <span className='filter-item-slot'>
             <IconButton
-              size='small'
+              aria-label={
+                show_column_params ? 'Hide parameters' : 'Edit parameters'
+              }
               className='filter-item-action'
               disabled={!has_column_params}
               onClick={() => set_show_column_params(!show_column_params)}>
               {show_column_params ? (
-                <ExpandLessIcon fontSize='small' />
+                <Icon name='expand-less' />
               ) : (
-                <ExpandMoreIcon fontSize='small' />
+                <Icon name='expand-more' />
               )}
             </IconButton>
           </span>
         </Tooltip>
-        <Tooltip
-          title='Remove filter'
-          placement='top'
-          enterDelay={700}
-          enterNextDelay={300}>
+        <Tooltip title='Remove filter' placement='top' enter_delay={700}>
           <span className='filter-item-slot'>
             <IconButton
-              size='small'
+              aria-label='Remove filter'
               className='filter-item-action filter-item-remove'
               onClick={handle_remove_click}>
-              <CloseIcon fontSize='small' />
+              <Icon name='close' />
             </IconButton>
           </span>
         </Tooltip>
