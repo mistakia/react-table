@@ -1,13 +1,10 @@
 @import '../styles/tokens.styl'
 
-.table-view-modal.MuiModal-root
-  z-index var(--rt-z-modal)
-
-  .MuiBackdrop-root
-    background $rt_bg_overlay
-
-.table-view-modal-paper.MuiPaper-root
-  border-radius $rt_radius_lg
+// The panel is a 600px column that fills a narrower viewport. The frame inside
+// draws the ground, rule and shadow, so the panel draws none.
+.table-view-modal .rt-modal__panel
+  width 100%
+  max-width 600px
   background transparent
   box-shadow none
   overflow visible
@@ -40,19 +37,18 @@
   text-transform uppercase
   color $rt_text
 
-.tvm-close.MuiIconButton-root
+.tvm-close.rt-icon-button
+  width 24px
+  height 24px
+  font-size 16px
   color $rt_text_muted
   margin -4px -6px -4px 0
-  padding 4px
   border-radius $rt_radius_sm
 
   &:hover
+    border-color transparent
     color $rt_text
     background $rt_bg_hover
-
-  .MuiSvgIcon-root
-    width 16px
-    height 16px
 
 .tvm-body
   display flex

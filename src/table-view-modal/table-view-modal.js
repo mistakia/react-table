@@ -1,8 +1,16 @@
-import Dialog from '@mui/material/Dialog'
-import IconButton from '@mui/material/IconButton'
-import CloseIcon from '@mui/icons-material/Close'
 import PropTypes from 'prop-types'
-import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react'
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+  useMemo,
+  useId
+} from 'react'
+
+import Modal from '../primitives/modal/index.js'
+import IconButton from '../primitives/icon-button/index.js'
+import Icon from '../primitives/icon/index.js'
 
 import TagChip from '#src/table-view-controller/tag-chip'
 import TagInput from '#src/table-view-controller/tag-input'
@@ -27,6 +35,7 @@ export default function TableViewModal({
     view.view_description || ''
   )
   const name_ref = useRef(null)
+  const header_label_id = useId()
 
   useEffect(() => {
     set_view_name(view.view_name || '')
@@ -73,22 +82,21 @@ export default function TableViewModal({
   const show_tags_section = current_tags.length > 0 || can_edit_tags
 
   return (
-    <Dialog
+    <Modal
       open={edit_view_modal_open}
-      onClose={handle_close}
+      on_close={handle_close}
       className='table-view-modal'
-      maxWidth='sm'
-      fullWidth
-      PaperProps={{ className: 'table-view-modal-paper' }}>
+      aria-labelledby={header_label_id}>
       <div className='tvm-frame' onKeyDown={handle_key_down}>
         <div className='tvm-header'>
-          <span className='tvm-header-label'>Edit view</span>
+          <span className='tvm-header-label' id={header_label_id}>
+            Edit view
+          </span>
           <IconButton
             aria-label='Close'
             onClick={handle_close}
-            size='small'
             className='tvm-close'>
-            <CloseIcon fontSize='small' />
+            <Icon name='close' small />
           </IconButton>
         </div>
 
@@ -171,7 +179,7 @@ export default function TableViewModal({
           </div>
         </div>
       </div>
-    </Dialog>
+    </Modal>
   )
 }
 
