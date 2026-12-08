@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import PropTypes from 'prop-types'
-import TextField from '@mui/material/TextField'
 
+import TextField from '../primitives/text-field/index.js'
 import FilterBase from '#src/filter-base'
 import SelectPickerPanel from '#src/select-picker-panel'
 import { format_column_params } from '#src/utils/format-column-params.js'
@@ -437,6 +437,7 @@ function create_spp_items({
           onChange={(e) => handle_dynamic_value_change(v.value, e.target.value)}
           onClick={(e) => e.stopPropagation()}
           placeholder={v.default_value?.toString() || ''}
+          aria-label={`${v.label} value`}
         />
       ) : null
     }

@@ -18,9 +18,9 @@
 
 import React, { useContext, useMemo, useState, useEffect, useRef } from 'react'
 import PropTypes from 'prop-types'
-import Checkbox from '@mui/material/Checkbox'
-import TextField from '@mui/material/TextField'
 
+import Checkbox from '../primitives/checkbox/index.js'
+import TextField from '../primitives/text-field/index.js'
 import { table_context } from '#src/table-context'
 import DurationInput from '#src/duration-input'
 import { TABLE_DATA_TYPES, TABLE_OPERATORS } from '#src/constants.mjs'
@@ -190,7 +190,6 @@ const TextDraftInput = ({ label, type, committed_value, on_draft_change }) => {
       label={label}
       type={type}
       size='small'
-      variant='outlined'
       value={draft}
       onChange={(event) => {
         set_draft(event.target.value)
@@ -462,7 +461,6 @@ const ValueSetBody = ({
           <TextField
             label='Search values'
             size='small'
-            variant='outlined'
             value={search}
             onChange={(event) => set_search(event.target.value)}
           />

@@ -1,11 +1,8 @@
 import React, { useState } from 'react'
 import PropTypes from 'prop-types'
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs'
-import { DatePicker } from '@mui/x-date-pickers/DatePicker'
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
-import Button from '@mui/material/Button'
-import dayjs from 'dayjs'
 
+import Button from '../primitives/button/index.js'
+import DateField from '../primitives/date-field/index.js'
 import FilterBase from '#src/filter-base'
 import { format_column_params } from '#src/utils/format-column-params.js'
 
@@ -17,45 +14,22 @@ export default function ColumnParamDateFilter({
   mixed_state = false
 }) {
   const label = column_param_definition?.label || column_param_name
-  const datepicker_props = column_param_definition?.datepicker_props || {}
+  // `disable_future` caps the field at the local date today. It replaced
+  // `datepicker_props`, which spread MUI DatePicker props through.
+  const disable_future = Boolean(column_param_definition?.disable_future)
   const default_label = column_param_definition?.default_label || ''
-  // The picker's calendar popup is a MUI surface pinned to theme.zIndex.modal
-  // (1300), but it opens FROM inside this filter's popper, which sits at
-  // --rt-z-popper. A host that rebases --rt-z-base above MUI's modal layer
-  // (this lib's documented use of the override) would otherwise render the
-  // calendar behind the input panel. Pin the popup to the lib's scale, one rung
-  // above the popper it opens from, so it tracks the host's rebase.
-  const datepicker_slot_props = datepicker_props.slotProps || {}
-  const datepicker_popper_style = {
-    ...(datepicker_slot_props.popper?.style || {}),
-    zIndex: 'calc(var(--rt-z-popper) + 1)'
-  }
-  const datepicker_merged_slot_props = {
-    ...datepicker_slot_props,
-    popper: {
-      ...datepicker_slot_props.popper,
-      style: datepicker_popper_style
-    }
-  }
+  // The stored 'YYYY-MM-DD' string, or null: the field takes and returns it.
   const [value, set_value] = useState(
-    selected_param_values
-      ? dayjs(selected_param_values)
-      : column_param_definition.default_value
-        ? dayjs(column_param_definition.default_value)
-        : null
+    selected_param_values || column_param_definition.default_value || null
   )
   const [trigger_close, set_trigger_close] = useState(null)
 
   const handle_set = () => {
-    handle_change(value ? value.format('YYYY-MM-DD') : null)
+    handle_change(value)
   }
 
   const handle_reset = () => {
-    set_value(
-      column_param_definition.default_value
-        ? dayjs(column_param_definition.default_value)
-        : null
-    )
+    set_value(column_param_definition.default_value || null)
     handle_change(undefined)
   }
 
@@ -63,11 +37,8 @@ export default function ColumnParamDateFilter({
     set_value(new_value)
   }
 
-  const is_changed =
-    (value ? value.format('YYYY-MM-DD') : value) !== selected_param_values
-  const is_default =
-    (value ? value.format('YYYY-MM-DD') : value) ===
-    column_param_definition.default_value
+  const is_changed = value !== selected_param_values
+  const is_default = value === column_param_definition.default_value
 
   const body = (
     <div className='column-param-date-filter'>
@@ -80,16 +51,12 @@ export default function ColumnParamDateFilter({
         </div>
       </div>
       <div className='column-param-filter-body'>
-        <LocalizationProvider dateAdapter={AdapterDayjs}>
-          <DatePicker
-            value={value}
-            onChange={handle_date_change}
-            format='YYYY-MM-DD'
-            renderInput={(params) => <input {...params} />}
-            {...datepicker_props}
-            slotProps={datepicker_merged_slot_props}
-          />
-        </LocalizationProvider>
+        <DateField
+          value={value}
+          onChange={handle_date_change}
+          disable_future={disable_future}
+          aria-label={label}
+        />
         {!is_default && (
           <div className='column-param-filter-buttons'>
             {is_changed && <Button onClick={handle_set}>Set</Button>}
