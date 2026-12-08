@@ -79,7 +79,6 @@ outright in either order. `yarn test` fails if the `:where()` is removed.
 | `--rt-caution-strong`         | `#b87600`                                                              | Caution hover                                                    |
 | `--rt-remove`                 | `#c0392b`                                                              | Remove control hover                                             |
 | `--rt-menu-ink`               | `#37352f`                                                              | Table menu ink and its washes                                    |
-| `--rt-state-chip`             | `#2383e2`                                                              | Table-state chips                                                |
 | `--rt-sorted-bg`              | `rgba(255, 255, 204, 0.6)`                                             | Sorted column wash                                               |
 | `--rt-cell-hover`             | `#b9d4ff`                                                              | Hovered cell                                                     |
 | `--rt-resizer-hover`          | `#8ecae6`                                                              | Hovered column resizer                                           |
