@@ -1,0 +1,24 @@
+@import './tokens.styl'
+
+// The table's dropdown panels: every popper a filter, column control or header
+// opens carries `table-popper` beside the primitive's `rt-popper`. The
+// primitive paints the frame; this sizes it as a panel (a column of sections
+// that scrolls inside, never wider than the viewport) and takes the host's
+// frame rule rather than the primitive's subtle one.
+.rt-popper.table-popper
+  display flex
+  flex-direction column
+  max-width calc(100vw - 24px)
+  max-height 70vh
+  min-width 260px
+  overflow hidden
+  border-color $rt_frame_rule
+
+// A panel that draws its own surface (.rt-popper-surface) takes no second
+// frame from the popper around it.
+.rt-popper.table-popper:has(.rt-popper-surface)
+  border 0
+  border-radius 0
+  background transparent
+  box-shadow none
+  overflow visible

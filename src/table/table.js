@@ -55,7 +55,7 @@ import { ADD_COLUMN_ACTION_WIDTH, COLUMN_INDEX_WIDTH } from '#src/constants.mjs'
 import ScatterPlotOverlay from '#src/scatter-plot-overlay/scatter-plot-overlay'
 import BarChartOverlay from '#src/bar-chart-overlay/bar-chart-overlay'
 
-import '../styles/mui-unstyled-popper.styl'
+import '../styles/table-popper.styl'
 import '../styles/table-expanding-control-container.styl'
 import '../styles/table-control-column-item.styl'
 import '../styles/button.styl'
