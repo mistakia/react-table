@@ -35,6 +35,20 @@ export default [
     plugins: { local },
     rules: {
       'local/no-key-in-jsx-spread': 'error',
+      // MUI is gone from this lib: every control is a house primitive in
+      // src/primitives painted from the --rt-* tokens (STYLE.md § Primitives).
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@mui/*', '@emotion/*'],
+              message:
+                'Use a house primitive from src/primitives (STYLE.md § Primitives).'
+            }
+          ]
+        }
+      ],
       camelcase: 'off',
       curly: 'off',
       '@stylistic/indent': 'off',
