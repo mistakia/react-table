@@ -34,6 +34,9 @@ import './popper.styl'
 // React tree. `useClickAway` does the same, so a portal nested INSIDE the
 // surface (a tooltip, league's year popper) still counts as inside.
 
+// Open poppers in the order they opened; the last is the one Escape closes.
+const open_poppers = []
+
 const is_focusable = (el) =>
   Boolean(el) &&
   (el.tabIndex >= 0 || /^(BUTTON|INPUT|SELECT|TEXTAREA|A)$/.test(el.tagName))
@@ -277,18 +280,29 @@ export default function Popper({
     }
   }, [open, modal])
 
-  // Escape closes from anywhere, and hands focus back to the opener when it
-  // was inside the surface — a keyboard reader who opened a menu must not be
-  // left focused on a node that no longer exists. Tab out of the surface does
-  // the same: the portal sits at the end of the document, so the browser's own
-  // next stop would be past everything on the page.
+  // Escape closes the TOPMOST open popper only, and hands focus back to the
+  // opener when it was inside the surface — a keyboard reader who opened a
+  // menu must not be left focused on a node that no longer exists. Every open
+  // popper listens on document, so without the stack one Escape inside a
+  // param panel nested in a column panel closed both.
+  //
+  // Tab closes only a MENU surface: the portal sits at the end of the
+  // document, so the browser's next stop after a menu would be past
+  // everything on the page. A panel of fields (a filter, a value picker) keeps
+  // Tab for moving between its own inputs and buttons.
   useEffect(() => {
     if (!open || !on_close) return undefined
+    const token = {}
+    open_poppers.push(token)
     const handle_key_down = (event) => {
       if (event.key !== 'Escape' && event.key !== 'Tab') return
+      if (open_poppers[open_poppers.length - 1] !== token) return
       const el = popper_ref.current
       const focus_inside = Boolean(el && el.contains(document.activeElement))
-      if (event.key === 'Tab' && !focus_inside) return
+      if (event.key === 'Tab') {
+        const is_menu = Boolean(el && el.querySelector('[role="menu"]'))
+        if (!focus_inside || !is_menu) return
+      }
       if (focus_inside) {
         event.preventDefault()
         focus_anchor(anchor_el)
@@ -296,7 +310,11 @@ export default function Popper({
       on_close(event)
     }
     document.addEventListener('keydown', handle_key_down)
-    return () => document.removeEventListener('keydown', handle_key_down)
+    return () => {
+      document.removeEventListener('keydown', handle_key_down)
+      const index = open_poppers.indexOf(token)
+      if (index >= 0) open_poppers.splice(index, 1)
+    }
   }, [open, on_close, anchor_el])
 
   if (!open || !anchor_el) return null

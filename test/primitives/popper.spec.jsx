@@ -134,6 +134,52 @@ describe('primitives/popper', () => {
     expect(document.querySelector('.rt-popper')).to.equal(null)
   })
 
+  it('closes only the innermost popper on Escape when two are nested', async () => {
+    const outer_calls = []
+    const inner_calls = []
+    await render(
+      <Harness on_close_spy={outer_calls}>
+        <Harness on_close_spy={inner_calls}>
+          <div className='inner-body'>inner</div>
+        </Harness>
+      </Harness>
+    )
+    expect(document.querySelectorAll('.rt-popper').length).to.equal(2)
+    await key_down(document, 'Escape')
+    expect(inner_calls.length).to.equal(1)
+    expect(outer_calls.length).to.equal(0)
+    expect(document.querySelectorAll('.rt-popper').length).to.equal(1)
+    await key_down(document, 'Escape')
+    expect(outer_calls.length).to.equal(1)
+  })
+
+  it('keeps a panel of fields open on Tab but closes a menu on Tab', async () => {
+    const panel_calls = []
+    await render(
+      <Harness on_close_spy={panel_calls}>
+        <input className='field-a' />
+        <input className='field-b' />
+      </Harness>
+    )
+    const field = document.querySelector('.field-a')
+    field.focus()
+    await key_down(field, 'Tab')
+    expect(panel_calls.length).to.equal(0)
+
+    const menu_calls = []
+    await render(
+      <Harness on_close_spy={menu_calls}>
+        <MenuList>
+          <MenuItem>one</MenuItem>
+        </MenuList>
+      </Harness>
+    )
+    const item = document.querySelector('[role="menuitem"]')
+    item.focus()
+    await key_down(item, 'Tab')
+    expect(menu_calls.length).to.equal(1)
+  })
+
   it('moves menu focus with the arrows, wrapping and skipping disabled items', async () => {
     const calls = []
     await render(

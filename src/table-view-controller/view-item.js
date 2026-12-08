@@ -194,7 +194,7 @@ function ViewItem({
               <Icon name='more-horiz' />
             </IconButton>
             <Popper
-              className='misc-menu table-popper'
+              className='misc-menu'
               open={misc_menu_open}
               anchor_el={anchor_el.current}
               on_close={() => set_misc_menu_open(false)}
