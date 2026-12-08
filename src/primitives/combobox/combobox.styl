@@ -1,0 +1,132 @@
+@import '../../styles/tokens.styl'
+
+// The field follows STYLE.md § Inputs — a 1px --rt-border rule at
+// --rt-radius-sm, no chromatic focus ring — and grows to hold the chips of a
+// multiple selection, wrapping rather than scrolling them sideways.
+
+.rt-combobox
+  display flex
+  flex-direction column
+  gap $rt_space_xs
+  min-width 0
+
+.rt-combobox__label
+  font-size $rt_font_size_sm
+  font-weight $rt_font_weight_label
+  color $rt_text_muted
+
+.rt-combobox__field
+  display flex
+  flex-wrap wrap
+  align-items center
+  gap $rt_space_xs
+  min-height 34px
+  padding $rt_space_xs $rt_space_sm
+  box-sizing border-box
+  border 1px solid $rt_border
+  border-radius $rt_radius_sm
+  background-color $rt_bg
+  cursor text
+  transition border-color $rt_transition
+
+  &:focus-within
+    border-color $rt_text_muted
+
+.rt-combobox--disabled .rt-combobox__field
+  background-color $rt_bg_subtle
+  cursor default
+
+.rt-combobox__input
+  flex 1 1 60px
+  min-width 60px
+  padding 2px 2px
+  border none
+  outline none
+  background transparent
+  color $rt_text
+  font-family inherit
+  font-size $rt_font_size
+
+  &::placeholder
+    color $rt_text_disabled
+
+  &:disabled
+    color $rt_text_disabled
+
+.rt-combobox__chip
+  display inline-flex
+  align-items center
+  gap 2px
+  max-width 100%
+  height 22px
+  padding 0 2px 0 $rt_space_sm
+  box-sizing border-box
+  border 1px solid $rt_border_subtle
+  border-radius $rt_radius_sm
+  background-color $rt_bg_subtle
+  color $rt_text
+  font-size $rt_font_size_sm
+
+.rt-combobox__chip-label
+  overflow hidden
+  text-overflow ellipsis
+  white-space nowrap
+
+.rt-combobox__chip-remove
+  display inline-flex
+  align-items center
+  justify-content center
+  width 18px
+  height 18px
+  padding 0
+  border none
+  border-radius $rt_radius_sm
+  background transparent
+  color $rt_text_muted
+  font-family inherit
+  font-size $rt_font_size_md
+  line-height 1
+  cursor pointer
+
+  &:hover
+    background-color $rt_bg_hover_strong
+    color $rt_text
+
+// The listbox rides the popper's surface; only its rows are painted here.
+// Highlight is the hover wash and selection the selected wash plus weight —
+// no chromatic accent, per STYLE.md § Stance.
+.rt-combobox__listbox
+  list-style none
+  margin 0
+  padding $rt_space_xs 0
+  box-sizing border-box
+
+.rt-combobox__option
+  display flex
+  align-items center
+  gap $rt_space_sm
+  min-height 30px
+  padding $rt_space_xs $rt_space
+  box-sizing border-box
+  font-size $rt_font_size
+  line-height 20px
+  color $rt_text
+  cursor pointer
+  user-select none
+
+  &[aria-selected='true']
+    background-color $rt_bg_selected
+    font-weight $rt_font_weight_label
+
+  &.rt-combobox__option--active
+    background-color $rt_bg_hover_strong
+
+  &[aria-disabled='true']
+    color $rt_text_disabled
+    cursor default
+    background-color transparent
+
+.rt-combobox__empty
+  padding $rt_space_xs $rt_space
+  font-size $rt_font_size
+  color $rt_text_subtle
