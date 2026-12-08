@@ -174,18 +174,15 @@ ever opened FROM another surface belongs above everything that can open it. The
 old scheme had poppers at `1299` and the view modal at `10000`, so a popper
 opened inside the modal rendered behind its own host.
 
-The default base of `1000` puts the entire lib below MUI's modal layer (`1300`),
-which is the safe default: a host's own dialogs cover the table rather than the
-reverse.
+The default base of `1000` keeps the whole lib low, which is the safe default:
+a host's own dialogs cover the table rather than the reverse.
 
-A MUI control embedded in a lib surface — a `DatePicker` inside a filter popper —
-opens its own popup portaled to `document.body` at `theme.zIndex.modal` (`1300`).
-A host that rebases `--rt-z-base` above MUI's modal layer paints that popup below
-the surface it opened from (league runs `--rt-z-base: 1450`, so the date picker's
-calendar rendered behind its own input panel). Pin such a popup to the lib's
-scale, one rung above its opener, via the control's slot props rather than
-leaving it on the MUI default — the date filter does
-`slotProps={{ popper: { style: { zIndex: 'calc(var(--rt-z-popper) + 1)' } } }}`.
+Every floating surface the lib renders is a house primitive portaled to
+`document.body` on this scale: the popper, the combobox listbox and the tooltip
+at `--rt-z-popper`, the modal at `--rt-z-modal`. A tooltip opened from inside a
+popper shares its rung and paints over it because it is portaled later in the
+document. Nothing floats on a third-party scale, so a host that rebases
+`--rt-z-base` moves every popup with the surface that opened it.
 
 ### Escaping the consumer's overflow
 
@@ -221,7 +218,7 @@ Two caveats, both measured rather than assumed:
   property substitutes where it is DECLARED, so rebasing on a scoped ancestor
   computes against the lib's own `:root` value and silently does nothing.
 - **Override the token, never the rule.** The lib's own selectors are compound
-  (`.base-Popper-root.table-popper`, specificity `0,2,0`), so a host's
+  (`.rt-popper.table-popper`, specificity `0,2,0`), so a host's
   single-class rule loses to them without any warning. That is what the tokens
   are for — do not fight the cascade.
 
@@ -282,6 +279,9 @@ component needs them by default.
 
 ## Inputs
 
+The `text-field`, `select` and `date-field` primitives carry this treatment;
+use them rather than a bare element.
+
 `<input>`, `<select>`, `<textarea>`: `1px solid var(--rt-border)`,
 `var(--rt-radius-sm)`, `8px 10px` padding, font size `var(--rt-font-size)`.
 Focus: `border-color: var(--rt-border)` (intentionally no chromatic ring; rely
@@ -292,20 +292,43 @@ on the browser default outline for accessibility).
 - Scrim: `var(--rt-bg-overlay)`.
 - Container: `var(--rt-bg)`, `var(--rt-radius-lg)`, `var(--rt-shadow-overlay)`.
 - Header / footer separated by `1px solid var(--rt-border-subtle)`.
-- Close button: native `<button>` with `×` glyph, ghost-style.
+- Close button: the `icon-button` primitive with the `close` glyph.
+- The `modal` primitive is the frame; the caller draws the header and footer.
 
-## MUI Policy
+## Primitives
 
-Component source must not import from `@mui/material`, `@mui/icons-material`, or
-the `@emotion/*` packages for visual chrome. Use:
+Every control the lib renders is a house primitive in `src/primitives/<name>/`,
+painted only from the `--rt-*` tokens. There is no MUI or emotion dependency,
+and `eslint.config.mjs` bans importing either. Reach for a primitive before
+writing a control, and extend one rather than forking it.
 
-- Native `<button>` with the patterns above instead of `IconButton` / `Button`.
-- A backdrop-click handler on the modal scrim instead of `ClickAwayListener`.
-- Unicode glyphs (`×`, `+`) or simple inline SVG instead of MUI icons.
+| Primitive                        | What it is                                                                                                                                                                  |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `icon`                           | `<Icon name small />`: inline SVG from one glyph map (`glyphs.js`); an unknown name renders nothing, and `test/primitives/icon.spec.jsx` checks every literal name in `src` |
+| `button`, `icon-button`          | native `<button type='button'>` on the Buttons classes above; an icon button requires `aria-label`                                                                          |
+| `text-field`                     | input with a caption label, helper text and adornments; its ref is the root, `input_ref` the input                                                                          |
+| `checkbox`, `switch`             | native checkbox with a drawn box or track; on and checked fill with `--rt-text`                                                                                             |
+| `select`                         | native `<select>`; `on_change` receives the option's typed value                                                                                                            |
+| `popper`                         | portaled floating surface with flip and viewport clamp, plus `useClickAway`, `MenuList` and `MenuItem`                                                                      |
+| `tooltip`                        | single-child clone, hover and focus, Escape; an empty title renders the child alone                                                                                         |
+| `modal`                          | portal, scrim, focus trap and restore, Escape, scroll lock; a frame only, so the caller draws its header                                                                    |
+| `combobox`                       | WAI-ARIA combobox over a listbox popper, single or `multiple`                                                                                                               |
+| `range-slider`                   | one or two overlaid native range inputs                                                                                                                                     |
+| `date-field`                     | native `<input type='date'>` on the stored `YYYY-MM-DD` string; `disable_future` caps it at today                                                                           |
+| `badge`, `alert`, `progress-bar` | small presentational pieces                                                                                                                                                 |
 
-Existing files that still import MUI for behavioral primitives (e.g. `Modal`,
-`Popper`, `MenuList`) are tolerated until they are individually migrated, but no
-new component may add a MUI import.
+Two behaviours every caller inherits:
+
+- **A click inside is decided by the React tree, not the DOM.** `useClickAway`
+  marks a press inside through a capture handler, and a synthetic event bubbles
+  through a portal along the React tree, so a popper a consumer portals inside a
+  lib popper (league's week-selector year popper inside `FilterBase`) counts as
+  inside.
+- **Escape closes the topmost open popper only.** Tab closes a menu, but not a
+  panel of fields, so Tab still moves between a filter's inputs.
+
+Class names carry an `rt-` prefix, because a host's global stylesheet may
+already define `.popper`, `.tooltip` or `.checkbox` in the same document.
 
 ## Anti-patterns
 
@@ -315,7 +338,7 @@ new component may add a MUI import.
 2. **No chromatic accent** in the lib's defaults. Active / hover states use
    border + background only.
 3. **No `box-shadow` for elevation** outside of modals/overlays.
-4. **No new MUI imports** in component sources.
+4. **No third-party UI kit** in component sources. Use a primitive.
 5. **No per-component theme props**. Theming flows through CSS variables only.
 6. **No bare `z-index` at or above 100** in component styl files. Use a
    `--rt-z-*` token. Below 100 is local sibling ordering and is fine.
