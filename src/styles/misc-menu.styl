@@ -1,7 +1,6 @@
 @import './tokens.styl'
 
-.misc-menu.base-Popper-root
-.misc-menu.MuiPopper-root
+.rt-popper.misc-menu
   min-width 160px !important
   padding $rt_space_xs
   background $rt_bg
@@ -19,7 +18,7 @@
   border-radius $rt_radius_sm
   color $rt_text
 
-  .MuiSvgIcon-root
+  .rt-icon
     width 16px
     height 16px
     color $rt_text_muted
@@ -39,7 +38,7 @@
   &.-destructive
     color $rt_destructive
 
-    .MuiSvgIcon-root
+    .rt-icon
       color $rt_destructive
 
     &:hover
@@ -51,7 +50,7 @@
     color $rt_on_fill
     animation rt-confirm-pulse 1.2s ease-in-out infinite
 
-    .MuiSvgIcon-root
+    .rt-icon
       color $rt_on_fill
 @keyframes rt-confirm-pulse
   0%, 100%

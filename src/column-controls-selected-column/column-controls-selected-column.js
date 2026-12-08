@@ -2,14 +2,6 @@ import React, { useMemo, useState, useRef } from 'react'
 import PropTypes from 'prop-types'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import DragIndicatorIcon from '@mui/icons-material/DragIndicator'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import ExpandLessIcon from '@mui/icons-material/ExpandLess'
-import Checkbox from '@mui/material/Checkbox'
-import IconButton from '@mui/material/IconButton'
-import Tooltip from '@mui/material/Tooltip'
-import CloseIcon from '@mui/icons-material/Close'
-import FilterListIcon from '@mui/icons-material/FilterList'
 
 import {
   get_string_from_object,
@@ -20,6 +12,10 @@ import { TABLE_DATA_TYPES } from '#src/constants.mjs'
 import DataTypeIcon from '#src/data-type-icon'
 import ColumnPicker from '#src/column-picker'
 import ParametersEditor from '#src/parameters-editor'
+import Checkbox from '../primitives/checkbox/index.js'
+import Icon from '../primitives/icon/index.js'
+import IconButton from '../primitives/icon-button/index.js'
+import Tooltip from '../primitives/tooltip/index.js'
 
 const ColumnControlsSelectedColumn = React.memo(
   ({
@@ -144,12 +140,10 @@ const ColumnControlsSelectedColumn = React.memo(
               <Tooltip
                 title='This column has an active filter'
                 placement='top'
-                enterDelay={700}
-                enterNextDelay={300}>
-                <FilterListIcon
-                  className='column-name-funnel'
-                  fontSize='inherit'
-                />
+                enter_delay={700}>
+                <span className='column-name-funnel'>
+                  <Icon name='filter-list' />
+                </span>
               </Tooltip>
             )}
           </div>
@@ -170,33 +164,30 @@ const ColumnControlsSelectedColumn = React.memo(
                   : 'No parameters for this column'
               }
               placement='top'
-              enterDelay={700}
-              enterNextDelay={300}>
+              enter_delay={700}>
               <span className='column-item-slot'>
                 <IconButton
-                  size='small'
+                  aria-label={
+                    show_column_params ? 'Hide parameters' : 'Edit parameters'
+                  }
                   className='column-item-action'
                   disabled={!has_column_params}
                   onClick={() => set_show_column_params(!show_column_params)}>
                   {show_column_params ? (
-                    <ExpandLessIcon fontSize='small' />
+                    <Icon name='expand-less' />
                   ) : (
-                    <ExpandMoreIcon fontSize='small' />
+                    <Icon name='expand-more' />
                   )}
                 </IconButton>
               </span>
             </Tooltip>
-            <Tooltip
-              title='Remove column'
-              placement='top'
-              enterDelay={700}
-              enterNextDelay={300}>
+            <Tooltip title='Remove column' placement='top' enter_delay={700}>
               <span className='column-item-slot'>
                 <IconButton
-                  size='small'
+                  aria-label='Remove column'
                   className='column-item-action column-item-remove'
                   onClick={() => set_column_hidden_by_index(column_index)}>
-                  <CloseIcon fontSize='small' />
+                  <Icon name='close' />
                 </IconButton>
               </span>
             </Tooltip>
@@ -204,8 +195,7 @@ const ColumnControlsSelectedColumn = React.memo(
               <Tooltip
                 title='Select for bulk action'
                 placement='top'
-                enterDelay={700}
-                enterNextDelay={300}>
+                enter_delay={700}>
                 <span className='column-item-slot'>
                   <Checkbox
                     size='small'
@@ -224,13 +214,9 @@ const ColumnControlsSelectedColumn = React.memo(
                 </span>
               </Tooltip>
             )}
-            <Tooltip
-              title='Drag to reorder'
-              placement='top'
-              enterDelay={700}
-              enterNextDelay={300}>
+            <Tooltip title='Drag to reorder' placement='top' enter_delay={700}>
               <div className='column-drag-handle' {...listeners}>
-                <DragIndicatorIcon fontSize='small' />
+                <Icon name='drag-indicator' />
               </div>
             </Tooltip>
           </div>

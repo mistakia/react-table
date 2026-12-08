@@ -1,15 +1,5 @@
 import React, { useState, useContext } from 'react'
 import PropTypes from 'prop-types'
-import MoreVertIcon from '@mui/icons-material/MoreVert'
-import CodeIcon from '@mui/icons-material/Code'
-import LinkIcon from '@mui/icons-material/Link'
-import ContentCopyIcon from '@mui/icons-material/ContentCopy'
-import RestartAltIcon from '@mui/icons-material/RestartAlt'
-import DeleteSweepIcon from '@mui/icons-material/DeleteSweep'
-import { ClickAwayListener } from '@mui/base/ClickAwayListener'
-import Switch from '@mui/material/Switch'
-import InfoIcon from '@mui/icons-material/Info'
-import Tooltip from '@mui/material/Tooltip'
 
 import {
   get_string_from_object,
@@ -22,6 +12,10 @@ import {
 import { format_column_params } from '#src/utils/format-column-params.js'
 import { build_share_link } from '#src/utils/build-share-link.mjs'
 import { table_context } from '#src/table-context'
+import Icon from '../primitives/icon/index.js'
+import { useClickAway } from '../primitives/popper/index.js'
+import Switch from '../primitives/switch/index.js'
+import Tooltip from '../primitives/tooltip/index.js'
 
 import './table-menu.styl'
 
@@ -430,190 +424,184 @@ const TableMenu = ({
     handle_close()
   }
 
+  const click_away_props = useClickAway({
+    active: is_open,
+    on_click_away: handle_close
+  })
+
   return (
-    <ClickAwayListener onClickAway={handle_close}>
-      <div className='table-menu-container'>
-        <div
-          className='table-menu-button'
-          aria-controls='simple-menu'
-          aria-haspopup='true'
-          onClick={handle_click}>
-          <MoreVertIcon />
-        </div>
-        <div
-          className={get_string_from_object({
-            'table-menu': true,
-            'table-menu-open': is_open
-          })}
-          role='menu'>
-          <div
-            className='table-menu-item'
-            onClick={handle_shareable_link}
-            role='menuitem'>
-            <div className='table-menu-item-icon'>
-              <LinkIcon fontSize='small' />
-            </div>
-            <div className='table-menu-item-text'>{link_state}</div>
-          </div>
-          {has_reset_cache && (
-            <div
-              className='table-menu-item'
-              onClick={handle_reset_cache}
-              role='menuitem'>
-              <div className='table-menu-item-icon'>
-                <RestartAltIcon fontSize='small' />
-              </div>
-              <div className='table-menu-item-text'>Recalculate View</div>
-            </div>
-          )}
-          {has_clear_local_cache && (
-            <div
-              className='table-menu-item'
-              onClick={handle_clear_local_cache}
-              role='menuitem'>
-              <div className='table-menu-item-icon'>
-                <DeleteSweepIcon fontSize='small' />
-              </div>
-              <div className='table-menu-item-text'>Clear Local Cache</div>
-            </div>
-          )}
-          {Array.isArray(menu_items) &&
-            menu_items.map(
-              ({ item_key, label, title, is_checked, on_change }) => {
-                const label_node = <span>{label}</span>
-                return (
-                  <div className='table-menu-item' key={item_key}>
-                    {/* An empty icon column, so the label lines up with
-                        every other item's text. */}
-                    <div className='table-menu-item-icon' />
-                    <div
-                      className='table-menu-item-text'
-                      onClick={() => on_change(!is_checked)}>
-                      {title ? (
-                        <Tooltip
-                          title={title}
-                          placement='top'
-                          enterDelay={700}
-                          enterNextDelay={300}>
-                          {label_node}
-                        </Tooltip>
-                      ) : (
-                        label_node
-                      )}
-                    </div>
-                    <Switch
-                      checked={is_checked}
-                      onChange={(event) => on_change(event.target.checked)}
-                      color='primary'
-                      size='small'
-                    />
-                  </div>
-                )
-              }
-            )}
-          <div className='table-menu-divider' />
-          <div
-            className='table-menu-item'
-            onClick={handle_export_csv}
-            role='menuitem'>
-            <div className='table-menu-item-icon'>
-              <CodeIcon fontSize='small' />
-            </div>
-            <div className='table-menu-item-text'>Export CSV</div>
-          </div>
-          <div
-            className='table-menu-item'
-            onClick={handle_export_json}
-            role='menuitem'>
-            <div className='table-menu-item-icon'>
-              <CodeIcon fontSize='small' />
-            </div>
-            <div className='table-menu-item-text'>Export JSON</div>
-          </div>
-          <div
-            className='table-menu-item'
-            onClick={handle_export_markdown}
-            role='menuitem'>
-            <div className='table-menu-item-icon'>
-              <CodeIcon fontSize='small' />
-            </div>
-            <div className='table-menu-item-text'>Export Markdown</div>
-          </div>
-          <div
-            className='table-menu-item'
-            onClick={handle_copy_to_clipboard}
-            role='menuitem'>
-            <div className='table-menu-item-icon'>
-              <ContentCopyIcon fontSize='small' />
-            </div>
-            <div className='table-menu-item-text'>Copy To Clipboard</div>
-          </div>
-          <div className='table-menu-item'>
-            <div className='table-menu-item-text small description'>
-              <Tooltip
-                title='When enabled, null values in the data will be replaced with zero during export and copy operations.'
-                placement='top'
-                enterDelay={700}
-                enterNextDelay={300}>
-                <InfoIcon
-                  fontSize='small'
-                  style={{ marginRight: '8px', verticalAlign: 'middle' }}
-                />
-              </Tooltip>
-              Use Zero for missing values
-            </div>
-            <Switch
-              checked={use_zero_values}
-              onChange={handle_zero_values_change}
-              color='primary'
-            />
-          </div>
-          {Boolean(is_saved_table) && (
-            <>
-              <div className='table-menu-divider' />
-              <div
-                className='table-menu-item'
-                onClick={handle_copy_export_csv_api_url}
-                role='menuitem'>
-                <div className='table-menu-item-icon'>
-                  <CodeIcon fontSize='small' />
-                </div>
-                <div className='table-menu-item-text'>Copy CSV API URL</div>
-              </div>
-              <div
-                className='table-menu-item'
-                onClick={handle_copy_export_json_api_url}
-                role='menuitem'>
-                <div className='table-menu-item-icon'>
-                  <CodeIcon fontSize='small' />
-                </div>
-                <div className='table-menu-item-text'>Copy JSON API URL</div>
-              </div>
-              <div
-                className='table-menu-item'
-                onClick={handle_copy_export_markdown_api_url}
-                role='menuitem'>
-                <div className='table-menu-item-icon'>
-                  <CodeIcon fontSize='small' />
-                </div>
-                <div className='table-menu-item-text'>
-                  Copy Markdown API URL
-                </div>
-              </div>
-              <div
-                className='table-menu-item'
-                onClick={handle_copy_export_html_api_url}
-                role='menuitem'>
-                <div className='table-menu-item-icon'>
-                  <CodeIcon fontSize='small' />
-                </div>
-                <div className='table-menu-item-text'>Copy HTML API URL</div>
-              </div>
-            </>
-          )}
-        </div>
+    <div {...click_away_props} className='table-menu-container'>
+      <div
+        className='table-menu-button'
+        aria-controls='simple-menu'
+        aria-haspopup='true'
+        onClick={handle_click}>
+        <Icon name='more-vert' />
       </div>
-    </ClickAwayListener>
+      <div
+        className={get_string_from_object({
+          'table-menu': true,
+          'table-menu-open': is_open
+        })}
+        role='menu'>
+        <div
+          className='table-menu-item'
+          onClick={handle_shareable_link}
+          role='menuitem'>
+          <div className='table-menu-item-icon'>
+            <Icon name='link' />
+          </div>
+          <div className='table-menu-item-text'>{link_state}</div>
+        </div>
+        {has_reset_cache && (
+          <div
+            className='table-menu-item'
+            onClick={handle_reset_cache}
+            role='menuitem'>
+            <div className='table-menu-item-icon'>
+              <Icon name='restart-alt' />
+            </div>
+            <div className='table-menu-item-text'>Recalculate View</div>
+          </div>
+        )}
+        {has_clear_local_cache && (
+          <div
+            className='table-menu-item'
+            onClick={handle_clear_local_cache}
+            role='menuitem'>
+            <div className='table-menu-item-icon'>
+              <Icon name='delete-sweep' />
+            </div>
+            <div className='table-menu-item-text'>Clear Local Cache</div>
+          </div>
+        )}
+        {Array.isArray(menu_items) &&
+          menu_items.map(
+            ({ item_key, label, title, is_checked, on_change }) => {
+              const label_node = <span>{label}</span>
+              return (
+                <div className='table-menu-item' key={item_key}>
+                  {/* An empty icon column, so the label lines up with
+                        every other item's text. */}
+                  <div className='table-menu-item-icon' />
+                  <div
+                    className='table-menu-item-text'
+                    onClick={() => on_change(!is_checked)}>
+                    {title ? (
+                      <Tooltip title={title} placement='top' enter_delay={700}>
+                        {label_node}
+                      </Tooltip>
+                    ) : (
+                      label_node
+                    )}
+                  </div>
+                  <Switch
+                    checked={is_checked}
+                    onChange={(event) => on_change(event.target.checked)}
+                    size='small'
+                  />
+                </div>
+              )
+            }
+          )}
+        <div className='table-menu-divider' />
+        <div
+          className='table-menu-item'
+          onClick={handle_export_csv}
+          role='menuitem'>
+          <div className='table-menu-item-icon'>
+            <Icon name='code' />
+          </div>
+          <div className='table-menu-item-text'>Export CSV</div>
+        </div>
+        <div
+          className='table-menu-item'
+          onClick={handle_export_json}
+          role='menuitem'>
+          <div className='table-menu-item-icon'>
+            <Icon name='code' />
+          </div>
+          <div className='table-menu-item-text'>Export JSON</div>
+        </div>
+        <div
+          className='table-menu-item'
+          onClick={handle_export_markdown}
+          role='menuitem'>
+          <div className='table-menu-item-icon'>
+            <Icon name='code' />
+          </div>
+          <div className='table-menu-item-text'>Export Markdown</div>
+        </div>
+        <div
+          className='table-menu-item'
+          onClick={handle_copy_to_clipboard}
+          role='menuitem'>
+          <div className='table-menu-item-icon'>
+            <Icon name='content-copy' />
+          </div>
+          <div className='table-menu-item-text'>Copy To Clipboard</div>
+        </div>
+        <div className='table-menu-item'>
+          <div className='table-menu-item-text small description'>
+            <Tooltip
+              title='When enabled, null values in the data will be replaced with zero during export and copy operations.'
+              placement='top'
+              enter_delay={700}>
+              <span className='table-menu-info-glyph'>
+                <Icon name='info' />
+              </span>
+            </Tooltip>
+            Use Zero for missing values
+          </div>
+          <Switch
+            checked={use_zero_values}
+            onChange={handle_zero_values_change}
+            size='medium'
+          />
+        </div>
+        {Boolean(is_saved_table) && (
+          <>
+            <div className='table-menu-divider' />
+            <div
+              className='table-menu-item'
+              onClick={handle_copy_export_csv_api_url}
+              role='menuitem'>
+              <div className='table-menu-item-icon'>
+                <Icon name='code' />
+              </div>
+              <div className='table-menu-item-text'>Copy CSV API URL</div>
+            </div>
+            <div
+              className='table-menu-item'
+              onClick={handle_copy_export_json_api_url}
+              role='menuitem'>
+              <div className='table-menu-item-icon'>
+                <Icon name='code' />
+              </div>
+              <div className='table-menu-item-text'>Copy JSON API URL</div>
+            </div>
+            <div
+              className='table-menu-item'
+              onClick={handle_copy_export_markdown_api_url}
+              role='menuitem'>
+              <div className='table-menu-item-icon'>
+                <Icon name='code' />
+              </div>
+              <div className='table-menu-item-text'>Copy Markdown API URL</div>
+            </div>
+            <div
+              className='table-menu-item'
+              onClick={handle_copy_export_html_api_url}
+              role='menuitem'>
+              <div className='table-menu-item-icon'>
+                <Icon name='code' />
+              </div>
+              <div className='table-menu-item-text'>Copy HTML API URL</div>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
   )
 }
 

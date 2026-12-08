@@ -1,13 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
-import Popper from '@mui/material/Popper'
-import MenuList from '@mui/material/MenuList'
-import MenuItem from '@mui/material/MenuItem'
-import TextField from '@mui/material/TextField'
-import ClickAwayListener from '@mui/material/ClickAwayListener'
 import { distance } from 'fastest-levenshtein'
 
 import { fuzzy_match, debounce } from '#src/utils'
+import Popper, { MenuList, MenuItem } from '../primitives/popper/index.js'
+import TextField from '../primitives/text-field/index.js'
 
 import './column-picker.styl'
 
@@ -56,36 +53,33 @@ export default function ColumnPicker({
     <Popper
       className='table-popper'
       open={open}
-      anchorEl={anchor_el}
-      placement='bottom-start'>
-      <ClickAwayListener onClickAway={on_close}>
-        <div className='column-select-menu rt-popper-surface'>
-          <div className='rt-search-input'>
-            <TextField
-              variant='outlined'
-              size='small'
-              margin='none'
-              fullWidth
-              label='Search columns'
-              autoComplete='off'
-              autoFocus
-              value={filter_text}
-              onChange={(event) => set_filter_text(event.target.value)}
-            />
-          </div>
-          <div className='column-select-list'>
-            <MenuList>
-              {filtered_columns.map((col) => (
-                <MenuItem
-                  key={col.column_id}
-                  onClick={() => handle_select(col)}>
-                  {col.column_title || col.column_id}
-                </MenuItem>
-              ))}
-            </MenuList>
-          </div>
+      anchor_el={anchor_el}
+      on_close={on_close}
+      placement='bottom-start'
+      offset={0}>
+      <div className='column-select-menu rt-popper-surface'>
+        <div className='rt-search-input'>
+          <TextField
+            size='small'
+            full_width
+            aria-label='Search columns'
+            placeholder='Search columns'
+            autoComplete='off'
+            autoFocus
+            value={filter_text}
+            onChange={(event) => set_filter_text(event.target.value)}
+          />
         </div>
-      </ClickAwayListener>
+        <div className='column-select-list'>
+          <MenuList>
+            {filtered_columns.map((col) => (
+              <MenuItem key={col.column_id} onClick={() => handle_select(col)}>
+                {col.column_title || col.column_id}
+              </MenuItem>
+            ))}
+          </MenuList>
+        </div>
+      </div>
     </Popper>
   )
 }

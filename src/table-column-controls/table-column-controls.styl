@@ -14,6 +14,10 @@
     cursor ns-resize
     color $rt_text_subtle
 
+  // The columns glyph is the horizontal-lines icon stood on end.
+  .table-column-controls-glyph
+    transform rotate(90deg)
+
 .selected-columns-container
   padding $rt_space_sm
   display flex
@@ -31,10 +35,13 @@
     justify-content center
     flex 0 0 32px
 
+  // 28px round a 20px glyph, the size these actions had before.
   .column-item-action
+    width 28px
+    height 28px
+    font-size 20px
     color $rt_text_muted
-    padding 4px
-    &.Mui-disabled
+    &:disabled
       color $rt_text_disabled
       opacity 0.35
     &:hover
@@ -47,18 +54,20 @@
 
   .column-item-bulk-checkbox
     padding 4px
-    &.Mui-disabled
-      opacity 0.35
 
   .column-drag-handle
     width 32px
     flex 0 0 32px
 
   .column-name-funnel
+    display inline-flex
     margin-left $rt_space_xs
-    font-size 14px
     color $rt_text_subtle
     vertical-align middle
+
+    .rt-icon
+      width 14px
+      height 14px
 
 .column-controls-body
   overflow-y scroll

@@ -7,15 +7,9 @@ import React, {
   useContext
 } from 'react'
 import PropTypes from 'prop-types'
-import Button from '@mui/material/Button'
-import TextField from '@mui/material/TextField'
 import { SortableContext, arrayMove } from '@dnd-kit/sortable'
 import { DndContext, PointerSensor, useSensors, useSensor } from '@dnd-kit/core'
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
-import ClickAwayListener from '@mui/material/ClickAwayListener'
-import DehazeIcon from '@mui/icons-material/Dehaze'
-import CloseIcon from '@mui/icons-material/Close'
-import AddIcon from '@mui/icons-material/Add'
 import { distance } from 'fastest-levenshtein'
 
 import ColumnControlsSelectedColumnsParameters from '#src/column-controls-selected-columns-parameters'
@@ -36,6 +30,10 @@ import remap_sort_for_column_change, {
 } from '#src/utils/remap-sort-for-column-change.js'
 import { table_context } from '#src/table-context'
 import { MENU_CLOSE_TIMEOUT, TABLE_DATA_TYPES } from '#src/constants.mjs'
+import Icon from '../primitives/icon/index.js'
+import IconButton from '../primitives/icon-button/index.js'
+import { useClickAway } from '../primitives/popper/index.js'
+import TextField from '../primitives/text-field/index.js'
 
 import './table-column-controls.styl'
 
@@ -79,26 +77,28 @@ const ColumnControlsTableColumnItem = React.memo(
             {column.column_title || column.column_id}
           </div>
           {is_visible && (
-            <Button
-              size='small'
+            <IconButton
+              aria-label='Remove column'
+              size='medium'
               className='column-action'
               onClick={(e) => {
                 e.stopPropagation()
                 set_column_hidden_by_id(column.column_id)
               }}>
-              <CloseIcon />
-            </Button>
+              <Icon name='close' />
+            </IconButton>
           )}
           {(!is_visible || enable_duplicate_column_ids) && (
-            <Button
-              size='small'
+            <IconButton
+              aria-label='Add column'
+              size='medium'
               className='column-action'
               onClick={(e) => {
                 e.stopPropagation()
                 set_column_visible(column.column_id)
               }}>
-              <AddIcon />
-            </Button>
+              <Icon name='add' />
+            </IconButton>
           )}
         </div>
       )
@@ -700,213 +700,212 @@ const TableColumnControls = ({
     [selected_column_indexes]
   )
 
+  const click_away_props = useClickAway({
+    on_click_away: handle_click_away,
+    event_name: 'mousedown'
+  })
+
   return (
-    <ClickAwayListener onClickAway={handle_click_away} mouseEvent='onMouseDown'>
+    <div
+      {...click_away_props}
+      ref={container_ref}
+      style={anchor_style || undefined}
+      className={get_string_from_object({
+        'table-expanding-control-container': true,
+        'table-column-controls': true,
+        // A view with no columns has exactly one thing to do next, and this
+        // is the control that does it -- sitting in a strip of four other
+        // controls that all look the same. Suppressed while open, where the
+        // user has plainly already found it.
+        '-attention': !column_controls_open && !has_selected_columns,
+        '-open': column_controls_open,
+        '-closing': closing,
+        '-wide-mode':
+          column_controls_open &&
+          is_wide_layout &&
+          shown_column_items.length > 0
+      })}
+      tabIndex={0}>
       <div
-        ref={container_ref}
-        style={anchor_style || undefined}
-        className={get_string_from_object({
-          'table-expanding-control-container': true,
-          'table-column-controls': true,
-          // A view with no columns has exactly one thing to do next, and this
-          // is the control that does it -- sitting in a strip of four other
-          // controls that all look the same. Suppressed while open, where the
-          // user has plainly already found it.
-          '-attention': !column_controls_open && !has_selected_columns,
-          '-open': column_controls_open,
-          '-closing': closing,
-          '-wide-mode':
-            column_controls_open &&
-            is_wide_layout &&
-            shown_column_items.length > 0
-        })}
-        tabIndex={0}>
-        <div
-          onClick={handle_menu_toggle}
-          className='table-expanding-control-button'>
-          <DehazeIcon style={{ transform: 'rotate(90deg)' }} />
-          Columns
-        </div>
-        {column_controls_open && is_local_table_state_changed && (
-          <div className='table-control-container-state-buttons'>
-            <div
-              className='controls-button controls-discard'
-              onClick={handle_discard}>
-              Discard
-            </div>
-            <div
-              className='controls-button controls-apply'
-              onClick={handle_apply}>
-              Apply
-            </div>
+        onClick={handle_menu_toggle}
+        className='table-expanding-control-button'>
+        <Icon name='dehaze' className='table-column-controls-glyph' />
+        Columns
+      </div>
+      {column_controls_open && is_local_table_state_changed && (
+        <div className='table-control-container-state-buttons'>
+          <div
+            className='controls-button controls-discard'
+            onClick={handle_discard}>
+            Discard
           </div>
-        )}
-        {column_controls_open &&
-          (() => {
-            const is_wide_split =
-              is_wide_layout && shown_column_items.length > 0
-            const picker_visible = all_columns_expanded || is_wide_split
-            return (
-              <div className='table-expanding-control-panels'>
-                {shown_column_items.length > 0 && (
-                  <div className='table-expanding-control-pane -selected'>
-                    <div
-                      className='table-selected-filters-container'
-                      style={{
-                        maxHeight: is_wide_split
-                          ? '100%'
-                          : all_columns_expanded
-                            ? '0'
-                            : '100%'
-                      }}>
-                      <div className='section-header'>
-                        <div style={{ display: 'flex', alignSelf: 'center' }}>
-                          Shown in table
-                        </div>
-                        <div style={{ display: 'flex' }}>
-                          {bulk_edit_mode && (
-                            <>
-                              {selected_column_indexes.length > 0 && (
-                                <>
-                                  <ColumnControlsSelectedColumnsParameters
-                                    selected_column_indexes={
-                                      selected_column_indexes
-                                    }
-                                    local_table_state={local_table_state}
-                                    local_table_state_columns={
-                                      local_table_state_columns
-                                    }
-                                    set_local_table_state={
-                                      set_local_table_state
-                                    }
-                                  />
-                                  <div
-                                    className='action'
-                                    ref={replace_column_anchor_ref}
-                                    onClick={() =>
-                                      set_replace_column_open(
-                                        !replace_column_open
+          <div
+            className='controls-button controls-apply'
+            onClick={handle_apply}>
+            Apply
+          </div>
+        </div>
+      )}
+      {column_controls_open &&
+        (() => {
+          const is_wide_split = is_wide_layout && shown_column_items.length > 0
+          const picker_visible = all_columns_expanded || is_wide_split
+          return (
+            <div className='table-expanding-control-panels'>
+              {shown_column_items.length > 0 && (
+                <div className='table-expanding-control-pane -selected'>
+                  <div
+                    className='table-selected-filters-container'
+                    style={{
+                      maxHeight: is_wide_split
+                        ? '100%'
+                        : all_columns_expanded
+                          ? '0'
+                          : '100%'
+                    }}>
+                    <div className='section-header'>
+                      <div style={{ display: 'flex', alignSelf: 'center' }}>
+                        Shown in table
+                      </div>
+                      <div style={{ display: 'flex' }}>
+                        {bulk_edit_mode && (
+                          <>
+                            {selected_column_indexes.length > 0 && (
+                              <>
+                                <ColumnControlsSelectedColumnsParameters
+                                  selected_column_indexes={
+                                    selected_column_indexes
+                                  }
+                                  local_table_state={local_table_state}
+                                  local_table_state_columns={
+                                    local_table_state_columns
+                                  }
+                                  set_local_table_state={set_local_table_state}
+                                />
+                                <div
+                                  className='action'
+                                  ref={replace_column_anchor_ref}
+                                  onClick={() =>
+                                    set_replace_column_open(
+                                      !replace_column_open
+                                    )
+                                  }>
+                                  Replace Column
+                                </div>
+                                <ColumnPicker
+                                  open={replace_column_open}
+                                  anchor_el={replace_column_anchor_ref.current}
+                                  all_columns={available_columns}
+                                  on_select={handle_replace_selected_columns}
+                                  on_close={() =>
+                                    set_replace_column_open(false)
+                                  }
+                                />
+                                <div
+                                  className='action'
+                                  onClick={handle_duplicate_columns}>
+                                  Duplicate {selected_column_indexes.length}{' '}
+                                  column
+                                  {selected_column_indexes.length > 1
+                                    ? 's'
+                                    : ''}
+                                </div>
+                                <div
+                                  className='action'
+                                  onClick={() =>
+                                    set_selected_column_indexes([])
+                                  }>
+                                  Deselect All
+                                </div>
+                                <div
+                                  className='action -destructive'
+                                  onClick={handle_remove_selected_columns}>
+                                  Remove Selected
+                                </div>
+                              </>
+                            )}
+                            {selected_column_indexes.length !==
+                              local_table_state_columns.length &&
+                              has_selectable_columns && (
+                                <div
+                                  className='action'
+                                  onClick={() =>
+                                    set_selected_column_indexes(
+                                      local_table_state_columns.map(
+                                        (_, index) => index
                                       )
-                                    }>
-                                    Replace Column
-                                  </div>
-                                  <ColumnPicker
-                                    open={replace_column_open}
-                                    anchor_el={
-                                      replace_column_anchor_ref.current
-                                    }
-                                    all_columns={available_columns}
-                                    on_select={handle_replace_selected_columns}
-                                    on_close={() =>
-                                      set_replace_column_open(false)
-                                    }
-                                  />
-                                  <div
-                                    className='action'
-                                    onClick={handle_duplicate_columns}>
-                                    Duplicate {selected_column_indexes.length}{' '}
-                                    column
-                                    {selected_column_indexes.length > 1
-                                      ? 's'
-                                      : ''}
-                                  </div>
-                                  <div
-                                    className='action'
-                                    onClick={() =>
-                                      set_selected_column_indexes([])
-                                    }>
-                                    Deselect All
-                                  </div>
-                                  <div
-                                    className='action -destructive'
-                                    onClick={handle_remove_selected_columns}>
-                                    Remove Selected
-                                  </div>
-                                </>
+                                    )
+                                  }>
+                                  Select All
+                                </div>
                               )}
-                              {selected_column_indexes.length !==
-                                local_table_state_columns.length &&
-                                has_selectable_columns && (
-                                  <div
-                                    className='action'
-                                    onClick={() =>
-                                      set_selected_column_indexes(
-                                        local_table_state_columns.map(
-                                          (_, index) => index
-                                        )
-                                      )
-                                    }>
-                                    Select All
-                                  </div>
-                                )}
-                            </>
-                          )}
-                          {has_selectable_columns && (
+                          </>
+                        )}
+                        {has_selectable_columns && (
+                          <div
+                            className={get_string_from_object({
+                              action: true,
+                              'action-toggle': true,
+                              '-active': bulk_edit_mode
+                            })}
+                            onClick={() => {
+                              if (bulk_edit_mode) {
+                                set_selected_column_indexes([])
+                              }
+                              set_bulk_edit_mode(!bulk_edit_mode)
+                            }}>
+                            {bulk_edit_mode ? 'Done' : 'Bulk Edit'}
+                          </div>
+                        )}
+                        {!bulk_edit_mode &&
+                          local_table_state_columns.length > 0 && (
                             <div
-                              className={get_string_from_object({
-                                action: true,
-                                'action-toggle': true,
-                                '-active': bulk_edit_mode
-                              })}
-                              onClick={() => {
-                                if (bulk_edit_mode) {
-                                  set_selected_column_indexes([])
-                                }
-                                set_bulk_edit_mode(!bulk_edit_mode)
-                              }}>
-                              {bulk_edit_mode ? 'Done' : 'Bulk Edit'}
+                              className='action -destructive'
+                              onClick={set_all_columns_hidden}>
+                              Remove All
                             </div>
                           )}
-                          {!bulk_edit_mode &&
-                            local_table_state_columns.length > 0 && (
-                              <div
-                                className='action -destructive'
-                                onClick={set_all_columns_hidden}>
-                                Remove All
-                              </div>
-                            )}
-                        </div>
                       </div>
-                      <div className='selected-columns-container'>
-                        <DndContext
-                          sensors={sensors}
-                          modifiers={[restrictToVerticalAxis]}
-                          onDragEnd={handle_drag_end}>
-                          <SortableContext items={shown_column_items}>
-                            {shown_column_items.map((column, column_index) => (
-                              <ColumnControlsSelectedColumn
-                                key={`${column.column_id}-${column_index}`}
-                                {...{
-                                  all_columns,
-                                  column,
-                                  set_column_hidden_by_index,
-                                  set_local_table_state,
-                                  column_index,
-                                  selected_column_indexes,
-                                  set_selected_column_indexes,
-                                  bulk_edit_mode,
-                                  has_active_where: Boolean(
-                                    active_where_index[column.column_id]
-                                  ),
-                                  row_axes: local_table_state.row_axes || [],
-                                  row_grain:
-                                    (local_table_state.row_grain || [])[0] ||
-                                    null
-                                }}
-                              />
-                            ))}
-                          </SortableContext>
-                        </DndContext>
-                      </div>
+                    </div>
+                    <div className='selected-columns-container'>
+                      <DndContext
+                        sensors={sensors}
+                        modifiers={[restrictToVerticalAxis]}
+                        onDragEnd={handle_drag_end}>
+                        <SortableContext items={shown_column_items}>
+                          {shown_column_items.map((column, column_index) => (
+                            <ColumnControlsSelectedColumn
+                              key={`${column.column_id}-${column_index}`}
+                              {...{
+                                all_columns,
+                                column,
+                                set_column_hidden_by_index,
+                                set_local_table_state,
+                                column_index,
+                                selected_column_indexes,
+                                set_selected_column_indexes,
+                                bulk_edit_mode,
+                                has_active_where: Boolean(
+                                  active_where_index[column.column_id]
+                                ),
+                                row_axes: local_table_state.row_axes || [],
+                                row_grain:
+                                  (local_table_state.row_grain || [])[0] || null
+                              }}
+                            />
+                          ))}
+                        </SortableContext>
+                      </DndContext>
                     </div>
                   </div>
-                )}
-                <div className='table-expanding-control-pane -available'>
-                  <div className='section-header available-columns'>
-                    <div style={{ display: 'flex', alignSelf: 'center' }}>
-                      {available_columns.length} Available Columns
-                    </div>
-                    {/* NARROW LAYOUT ONLY, where the two panes stack and
+                </div>
+              )}
+              <div className='table-expanding-control-pane -available'>
+                <div className='section-header available-columns'>
+                  <div style={{ display: 'flex', alignSelf: 'center' }}>
+                    {available_columns.length} Available Columns
+                  </div>
+                  {/* NARROW LAYOUT ONLY, where the two panes stack and
                         collapsing the picker is the only way to see your
                         selection without scrolling past every available
                         column. Wide layout shows both panes side by side, so
@@ -915,98 +914,96 @@ const TableColumnControls = ({
                         since the selected pane does not render at all then and
                         minimizing left an open panel containing only this
                         header. */}
-                    {!is_wide_layout && (
-                      <div
-                        className='action'
-                        onClick={() =>
-                          set_all_columns_expanded(!all_columns_expanded)
-                        }>
-                        {all_columns_expanded ? 'Hide' : 'Show'}
-                      </div>
-                    )}
-                  </div>
-                  {picker_visible && is_query_backed_view && (
-                    <div className='column-controls-query-backed-notice'>
-                      This view is built from a query, so it can only show the
-                      columns that query returns. Sorting, filtering, reordering
-                      and resizing all still work.
+                  {!is_wide_layout && (
+                    <div
+                      className='action'
+                      onClick={() =>
+                        set_all_columns_expanded(!all_columns_expanded)
+                      }>
+                      {all_columns_expanded ? 'Hide' : 'Show'}
                     </div>
                   )}
-                  {picker_visible && (
-                    <>
-                      <div className='rt-search-input'>
-                        <TextField
-                          variant='outlined'
-                          size='small'
-                          margin='none'
-                          fullWidth
-                          id='filter'
-                          label='Search columns'
-                          name='filter'
-                          autoComplete='off'
-                          value={filter_text_input}
-                          onChange={handle_filter_change}
-                          inputRef={filter_input_ref}
-                        />
-                      </div>
-                      <div className='column-controls-body'>
-                        <div className='column-category-container'>
-                          {(loaded_all
-                            ? filtered_and_sorted_columns
-                            : visible_tree_view_columns
-                          ).map((item, index) => (
-                            <div key={index}>
-                              {filter_text_input ? (
-                                <ColumnControlsTableColumnItem
-                                  key={item.column_id}
-                                  column={item}
-                                  is_visible={Boolean(
-                                    shown_column_index[item.column_id]
-                                  )}
-                                  {...{
-                                    set_column_visible,
-                                    set_column_hidden_by_id
-                                  }}
-                                />
-                              ) : item.columns ? (
-                                <CategoryTree
-                                  category={item}
-                                  open_categories={open_categories}
-                                  toggle_category={toggle_category}
-                                  render_leaf={render_leaf}
-                                />
-                              ) : (
-                                <ColumnControlsTableColumnItem
-                                  key={item.column_id}
-                                  column={item}
-                                  is_visible={Boolean(
-                                    shown_column_index[item.column_id]
-                                  )}
-                                  {...{
-                                    set_column_visible,
-                                    set_column_hidden_by_id
-                                  }}
-                                />
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                        {!loaded_all && (
-                          <div
-                            className='table-column-controls-load-all-columns'
-                            onClick={load_remaining_columns}>
-                            Load Remaining Columns
-                          </div>
-                        )}
-                      </div>
-                    </>
-                  )}
                 </div>
+                {picker_visible && is_query_backed_view && (
+                  <div className='column-controls-query-backed-notice'>
+                    This view is built from a query, so it can only show the
+                    columns that query returns. Sorting, filtering, reordering
+                    and resizing all still work.
+                  </div>
+                )}
+                {picker_visible && (
+                  <>
+                    <div className='rt-search-input'>
+                      <TextField
+                        size='small'
+                        full_width
+                        id='filter'
+                        aria-label='Search columns'
+                        placeholder='Search columns'
+                        name='filter'
+                        autoComplete='off'
+                        value={filter_text_input}
+                        onChange={handle_filter_change}
+                        input_ref={filter_input_ref}
+                      />
+                    </div>
+                    <div className='column-controls-body'>
+                      <div className='column-category-container'>
+                        {(loaded_all
+                          ? filtered_and_sorted_columns
+                          : visible_tree_view_columns
+                        ).map((item, index) => (
+                          <div key={index}>
+                            {filter_text_input ? (
+                              <ColumnControlsTableColumnItem
+                                key={item.column_id}
+                                column={item}
+                                is_visible={Boolean(
+                                  shown_column_index[item.column_id]
+                                )}
+                                {...{
+                                  set_column_visible,
+                                  set_column_hidden_by_id
+                                }}
+                              />
+                            ) : item.columns ? (
+                              <CategoryTree
+                                category={item}
+                                open_categories={open_categories}
+                                toggle_category={toggle_category}
+                                render_leaf={render_leaf}
+                              />
+                            ) : (
+                              <ColumnControlsTableColumnItem
+                                key={item.column_id}
+                                column={item}
+                                is_visible={Boolean(
+                                  shown_column_index[item.column_id]
+                                )}
+                                {...{
+                                  set_column_visible,
+                                  set_column_hidden_by_id
+                                }}
+                              />
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                      {!loaded_all && (
+                        <div
+                          className='table-column-controls-load-all-columns'
+                          onClick={load_remaining_columns}>
+                          Load Remaining Columns
+                        </div>
+                      )}
+                    </div>
+                  </>
+                )}
               </div>
-            )
-          })()}
-      </div>
-    </ClickAwayListener>
+            </div>
+          )
+        })()}
+    </div>
   )
 }
 
