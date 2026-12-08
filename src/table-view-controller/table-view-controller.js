@@ -6,20 +6,11 @@ import React, {
   useRef
 } from 'react'
 import PropTypes from 'prop-types'
-import { ClickAwayListener } from '@mui/base/ClickAwayListener'
-import TextField from '@mui/material/TextField'
-import Tooltip from '@mui/material/Tooltip'
-import IconButton from '@mui/material/IconButton'
-import Popover from '@mui/material/Popover'
-import AddIcon from '@mui/icons-material/Add'
-import LocalOfferOutlinedIcon from '@mui/icons-material/LocalOfferOutlined'
-import StarIcon from '@mui/icons-material/Star'
-import StarBorderIcon from '@mui/icons-material/StarBorder'
-import SaveIcon from '@mui/icons-material/Save'
-import UndoIcon from '@mui/icons-material/Undo'
-import EditIcon from '@mui/icons-material/Edit'
-import ContentCopyIcon from '@mui/icons-material/ContentCopy'
-import DeleteIcon from '@mui/icons-material/Delete'
+import TextField from '../primitives/text-field/index.js'
+import Tooltip from '../primitives/tooltip/index.js'
+import IconButton from '../primitives/icon-button/index.js'
+import Popper, { useClickAway } from '../primitives/popper/index.js'
+import Icon from '../primitives/icon/index.js'
 
 import TableViewModal from '#src/table-view-modal'
 import { generate_view_id, get_string_from_object } from '#src/utils'
@@ -480,362 +471,346 @@ const TableViewController = ({
     )
   }
 
+  const click_away_props = useClickAway({
+    active: view_controls_open,
+    on_click_away: handle_click_away
+  })
+
   return (
     <div className='table-view-controller-container'>
-      <ClickAwayListener onClickAway={handle_click_away}>
+      <div
+        {...click_away_props}
+        ref={container_ref}
+        className={get_string_from_object({
+          'table-expanding-control-container': true,
+          'table-view-controller': true,
+          '-open': view_controls_open,
+          '-closing': closing,
+          '-with-org': has_org_props
+        })}>
         <div
-          ref={container_ref}
-          className={get_string_from_object({
-            'table-expanding-control-container': true,
-            'table-view-controller': true,
-            '-open': view_controls_open,
-            '-closing': closing,
-            '-with-org': has_org_props
-          })}>
-          <div
-            onClick={handle_menu_toggle}
-            className='table-expanding-control-button'>
-            <label className='table-expanding-control-label'>
-              Current View
-            </label>
-            <div className='current-view-info'>
-              <div className='current-view-title-row'>
-                <div className='current-view-title'>
-                  {title}
-                  {current_view?.status_label && (
-                    <span className='table-view-status-label'>
-                      {current_view.status_label}
-                    </span>
-                  )}
-                </div>
-                {(current_view || on_create_new_view) && (
-                  <div
-                    className='current-view-actions'
-                    onClick={(e) => e.stopPropagation()}>
-                    {current_view && on_toggle_favorite && (
-                      <Tooltip
-                        title={
+          onClick={handle_menu_toggle}
+          className='table-expanding-control-button'>
+          <label className='table-expanding-control-label'>Current View</label>
+          <div className='current-view-info'>
+            <div className='current-view-title-row'>
+              <div className='current-view-title'>
+                {title}
+                {current_view?.status_label && (
+                  <span className='table-view-status-label'>
+                    {current_view.status_label}
+                  </span>
+                )}
+              </div>
+              {(current_view || on_create_new_view) && (
+                <div
+                  className='current-view-actions'
+                  onClick={(e) => e.stopPropagation()}>
+                  {current_view && on_toggle_favorite && (
+                    <Tooltip
+                      title={
+                        is_favorited
+                          ? 'Remove from favorites'
+                          : 'Add to favorites'
+                      }
+                      placement='top'
+                      enter_delay={700}>
+                      <IconButton
+                        aria-label={
                           is_favorited
                             ? 'Remove from favorites'
                             : 'Add to favorites'
                         }
-                        placement='top'
-                        enterDelay={700}>
+                        className={get_string_from_object({
+                          'cva-btn': true,
+                          '-favorite': true,
+                          '-active': is_favorited
+                        })}
+                        onClick={stop(() =>
+                          on_toggle_favorite(current_view.view_id, is_favorited)
+                        )}>
+                        {is_favorited ? (
+                          <Icon name='star' />
+                        ) : (
+                          <Icon name='star-border' />
+                        )}
+                      </IconButton>
+                    </Tooltip>
+                  )}
+                  {current_view &&
+                    on_toggle_favorite &&
+                    (on_reset_current_view || on_save_current_view) && (
+                      <span className='cva-divider' aria-hidden='true' />
+                    )}
+                  {current_view && on_reset_current_view && (
+                    <Tooltip
+                      title='Reset to saved state'
+                      placement='top'
+                      enter_delay={700}>
+                      <span>
                         <IconButton
-                          size='small'
-                          aria-label={
-                            is_favorited
-                              ? 'Remove from favorites'
-                              : 'Add to favorites'
-                          }
+                          aria-label='Reset to saved state'
+                          className='cva-btn'
+                          onClick={stop(on_reset_current_view)}
+                          disabled={!is_table_state_changed}>
+                          <Icon name='undo' />
+                        </IconButton>
+                      </span>
+                    </Tooltip>
+                  )}
+                  {current_view && on_save_current_view && (
+                    <Tooltip
+                      title={save_tooltip}
+                      placement='top'
+                      enter_delay={700}>
+                      <span>
+                        <IconButton
+                          aria-label='Save current view'
                           className={get_string_from_object({
                             'cva-btn': true,
-                            '-favorite': true,
-                            '-active': is_favorited
+                            '-primary': true
                           })}
-                          onClick={stop(() =>
-                            on_toggle_favorite(
-                              current_view.view_id,
-                              is_favorited
-                            )
-                          )}>
-                          {is_favorited ? (
-                            <StarIcon fontSize='small' />
-                          ) : (
-                            <StarBorderIcon fontSize='small' />
-                          )}
+                          onClick={stop(on_save_current_view)}
+                          disabled={!can_save}>
+                          <Icon name='save' />
                         </IconButton>
-                      </Tooltip>
-                    )}
-                    {current_view &&
-                      on_toggle_favorite &&
-                      (on_reset_current_view || on_save_current_view) && (
+                      </span>
+                    </Tooltip>
+                  )}
+                  {current_view && (
+                    <>
+                      {(on_toggle_favorite ||
+                        on_reset_current_view ||
+                        on_save_current_view) && (
                         <span className='cva-divider' aria-hidden='true' />
                       )}
-                    {current_view && on_reset_current_view && (
-                      <Tooltip
-                        title='Reset to saved state'
-                        placement='top'
-                        enterDelay={700}>
-                        <span>
+                      {(current_tags.length > 0 || can_edit_tags) && (
+                        <Tooltip
+                          title={can_edit_tags ? 'Edit tags' : 'Tags'}
+                          placement='top'
+                          enter_delay={700}>
                           <IconButton
-                            size='small'
-                            aria-label='Reset to saved state'
-                            className='cva-btn'
-                            onClick={stop(on_reset_current_view)}
-                            disabled={!is_table_state_changed}>
-                            <UndoIcon fontSize='small' />
-                          </IconButton>
-                        </span>
-                      </Tooltip>
-                    )}
-                    {current_view && on_save_current_view && (
-                      <Tooltip
-                        title={save_tooltip}
-                        placement='top'
-                        enterDelay={700}>
-                        <span>
-                          <IconButton
-                            size='small'
-                            aria-label='Save current view'
+                            aria-label={can_edit_tags ? 'Edit tags' : 'Tags'}
+                            aria-haspopup='dialog'
+                            aria-expanded={Boolean(tags_anchor_el)}
                             className={get_string_from_object({
                               'cva-btn': true,
-                              '-primary': true
+                              '-tags': true,
+                              '-active': Boolean(tags_anchor_el)
                             })}
-                            onClick={stop(on_save_current_view)}
-                            disabled={!can_save}>
-                            <SaveIcon fontSize='small' />
-                          </IconButton>
-                        </span>
-                      </Tooltip>
-                    )}
-                    {current_view && (
-                      <>
-                        {(on_toggle_favorite ||
-                          on_reset_current_view ||
-                          on_save_current_view) && (
-                          <span className='cva-divider' aria-hidden='true' />
-                        )}
-                        {(current_tags.length > 0 || can_edit_tags) && (
-                          <Tooltip
-                            title={can_edit_tags ? 'Edit tags' : 'Tags'}
-                            placement='top'
-                            enterDelay={700}>
-                            <IconButton
-                              size='small'
-                              aria-label={can_edit_tags ? 'Edit tags' : 'Tags'}
-                              aria-haspopup='dialog'
-                              aria-expanded={Boolean(tags_anchor_el)}
-                              className={get_string_from_object({
-                                'cva-btn': true,
-                                '-tags': true,
-                                '-active': Boolean(tags_anchor_el)
-                              })}
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                set_tags_anchor_el(e.currentTarget)
-                              }}>
-                              <LocalOfferOutlinedIcon fontSize='small' />
-                            </IconButton>
-                          </Tooltip>
-                        )}
-                        {can_edit_current && (
-                          <Tooltip
-                            title='Edit view details'
-                            placement='top'
-                            enterDelay={700}>
-                            <IconButton
-                              size='small'
-                              aria-label='Edit view details'
-                              className='cva-btn'
-                              onClick={stop(() => {
-                                set_selected_edit_view(current_view)
-                                set_edit_view_modal_open(true)
-                              })}>
-                              <EditIcon fontSize='small' />
-                            </IconButton>
-                          </Tooltip>
-                        )}
-                        <Tooltip
-                          title='Duplicate view'
-                          placement='top'
-                          enterDelay={700}>
-                          <IconButton
-                            size='small'
-                            aria-label='Duplicate view'
-                            className='cva-btn'
-                            onClick={stop(handle_duplicate_current)}>
-                            <ContentCopyIcon fontSize='small' />
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              set_tags_anchor_el(e.currentTarget)
+                            }}>
+                            <Icon name='local-offer-outlined' />
                           </IconButton>
                         </Tooltip>
-                        {can_edit_current && (
-                          <Tooltip
-                            title={
+                      )}
+                      {can_edit_current && (
+                        <Tooltip
+                          title='Edit view details'
+                          placement='top'
+                          enter_delay={700}>
+                          <IconButton
+                            aria-label='Edit view details'
+                            className='cva-btn'
+                            onClick={stop(() => {
+                              set_selected_edit_view(current_view)
+                              set_edit_view_modal_open(true)
+                            })}>
+                            <Icon name='edit' />
+                          </IconButton>
+                        </Tooltip>
+                      )}
+                      <Tooltip
+                        title='Duplicate view'
+                        placement='top'
+                        enter_delay={700}>
+                        <IconButton
+                          aria-label='Duplicate view'
+                          className='cva-btn'
+                          onClick={stop(handle_duplicate_current)}>
+                          <Icon name='content-copy' />
+                        </IconButton>
+                      </Tooltip>
+                      {can_edit_current && (
+                        <Tooltip
+                          title={
+                            is_delete_confirming
+                              ? 'Click again to confirm'
+                              : 'Delete view'
+                          }
+                          placement='top'
+                          enter_delay={700}>
+                          <IconButton
+                            aria-label={
                               is_delete_confirming
                                 ? 'Click again to confirm'
                                 : 'Delete view'
                             }
-                            placement='top'
-                            enterDelay={700}>
-                            <IconButton
-                              size='small'
-                              aria-label={
-                                is_delete_confirming
-                                  ? 'Click again to confirm'
-                                  : 'Delete view'
-                              }
-                              className={get_string_from_object({
-                                'cva-btn': true,
-                                '-destructive': true,
-                                '-confirming': is_delete_confirming
-                              })}
-                              onClick={stop(handle_delete_click)}>
-                              <DeleteIcon fontSize='small' />
-                            </IconButton>
-                          </Tooltip>
-                        )}
-                      </>
-                    )}
-                    {/* Creating a view acts on no view in particular, so it
-                        sits apart at the end rather than among the actions on
-                        the selected one. */}
-                    {on_create_new_view && (
-                      <>
-                        {current_view && (
-                          <span className='cva-divider' aria-hidden='true' />
-                        )}
-                        <Tooltip
-                          title='New view'
-                          placement='top'
-                          enterDelay={700}>
-                          <IconButton
-                            size='small'
-                            aria-label='New view'
-                            className='cva-btn -new-view'
-                            onClick={stop(handle_add_click)}>
-                            <AddIcon fontSize='small' />
+                            className={get_string_from_object({
+                              'cva-btn': true,
+                              '-destructive': true,
+                              '-confirming': is_delete_confirming
+                            })}
+                            onClick={stop(handle_delete_click)}>
+                            <Icon name='delete' />
                           </IconButton>
                         </Tooltip>
-                      </>
-                    )}
-                  </div>
-                )}
-              </div>
-              {description && (
-                <div className='current-view-description'>{description}</div>
-              )}
-              {current_view && (
-                <Popover
-                  open={Boolean(tags_anchor_el)}
-                  anchorEl={tags_anchor_el}
-                  onClose={() => set_tags_anchor_el(null)}
-                  onClick={(e) => e.stopPropagation()}
-                  anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-                  transformOrigin={{ vertical: 'top', horizontal: 'left' }}
-                  slotProps={{ paper: { className: 'current-view-tags' } }}>
-                  {current_tags.map((tag) => (
-                    <TagChip
-                      key={`${tag.source}-${tag.name}`}
-                      name={tag.name}
-                      source={tag.source}
-                      on_remove={
-                        can_edit_tags && tag.source === 'user'
-                          ? () =>
-                              on_remove_user_tag(current_view.view_id, tag.name)
-                          : undefined
-                      }
-                    />
-                  ))}
-                  {can_edit_tags && (
-                    <TagInput
-                      suggestions={tag_suggestions}
-                      existing_tag_names={current_tags
-                        .filter((t) => t.source === 'user')
-                        .map((t) => t.name)}
-                      on_submit={(name) =>
-                        on_add_user_tag(current_view.view_id, name)
-                      }
-                      on_remove={(name) =>
-                        on_remove_user_tag(current_view.view_id, name)
-                      }
-                      placeholder='Add tag'
-                    />
+                      )}
+                    </>
                   )}
-                </Popover>
+                  {/* Creating a view acts on no view in particular, so it
+                        sits apart at the end rather than among the actions on
+                        the selected one. */}
+                  {on_create_new_view && (
+                    <>
+                      {current_view && (
+                        <span className='cva-divider' aria-hidden='true' />
+                      )}
+                      <Tooltip
+                        title='New view'
+                        placement='top'
+                        enter_delay={700}>
+                        <IconButton
+                          aria-label='New view'
+                          className='cva-btn -new-view'
+                          onClick={stop(handle_add_click)}>
+                          <Icon name='add' />
+                        </IconButton>
+                      </Tooltip>
+                    </>
+                  )}
+                </div>
               )}
             </div>
-            <div className='current-view-username'>{username}</div>
+            {description && (
+              <div className='current-view-description'>{description}</div>
+            )}
           </div>
+          <div className='current-view-username'>{username}</div>
+        </div>
+        {/* Outside the toggle button, so no click in it (the scrim's
+            included) bubbles up the React tree to the panel toggle. */}
+        {current_view && (
+          <Popper
+            modal
+            className='current-view-tags'
+            open={Boolean(tags_anchor_el)}
+            anchor_el={tags_anchor_el}
+            on_close={() => set_tags_anchor_el(null)}
+            placement='bottom-start'>
+            {current_tags.map((tag) => (
+              <TagChip
+                key={`${tag.source}-${tag.name}`}
+                name={tag.name}
+                source={tag.source}
+                on_remove={
+                  can_edit_tags && tag.source === 'user'
+                    ? () => on_remove_user_tag(current_view.view_id, tag.name)
+                    : undefined
+                }
+              />
+            ))}
+            {can_edit_tags && (
+              <TagInput
+                suggestions={tag_suggestions}
+                existing_tag_names={current_tags
+                  .filter((t) => t.source === 'user')
+                  .map((t) => t.name)}
+                on_submit={(name) =>
+                  on_add_user_tag(current_view.view_id, name)
+                }
+                on_remove={(name) =>
+                  on_remove_user_tag(current_view.view_id, name)
+                }
+                placeholder='Add tag'
+              />
+            )}
+          </Popper>
+        )}
 
-          {view_controls_open && (
-            <div className='table-view-controls'>
-              <div
-                className={get_string_from_object({
-                  'table-view-body': true,
-                  '-with-rail': has_org_props,
-                  '-with-authors': has_org_props && active_section === 'authors'
-                })}>
-                {has_org_props && (
-                  <ViewOrganizationRail
-                    active_section={active_section}
-                    on_section_change={set_active_section}
-                    counts={rail_counts}
-                    extra_sections={extra_view_sections}
-                    all_tags={all_visible_tags}
-                    active_tag_filters={active_tag_filters}
-                    on_toggle_tag_filter={handle_toggle_tag_filter}
-                    on_clear_tag_filters={() =>
-                      set_active_tag_filters(new Set())
-                    }
-                  />
-                )}
+        {view_controls_open && (
+          <div className='table-view-controls'>
+            <div
+              className={get_string_from_object({
+                'table-view-body': true,
+                '-with-rail': has_org_props,
+                '-with-authors': has_org_props && active_section === 'authors'
+              })}>
+              {has_org_props && (
+                <ViewOrganizationRail
+                  active_section={active_section}
+                  on_section_change={set_active_section}
+                  counts={rail_counts}
+                  extra_sections={extra_view_sections}
+                  all_tags={all_visible_tags}
+                  active_tag_filters={active_tag_filters}
+                  on_toggle_tag_filter={handle_toggle_tag_filter}
+                  on_clear_tag_filters={() => set_active_tag_filters(new Set())}
+                />
+              )}
 
-                {active_section === 'authors' && (
-                  <div className='tvc-author-column'>
-                    <div className='tvc-author-column-header'>Author</div>
-                    <div className='tvc-author-column-list'>
-                      {author_list.map(([author, count]) => (
-                        <button
-                          key={author}
-                          type='button'
-                          className={get_string_from_object({
-                            'tvc-author-column-item': true,
-                            '-active': author === selected_author
-                          })}
-                          onClick={() => set_selected_author(author)}>
-                          <span className='tvc-author-column-name'>
-                            {author}
-                          </span>
-                          <span className='tvc-author-column-count'>
-                            {count}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
+              {active_section === 'authors' && (
+                <div className='tvc-author-column'>
+                  <div className='tvc-author-column-header'>Author</div>
+                  <div className='tvc-author-column-list'>
+                    {author_list.map(([author, count]) => (
+                      <button
+                        key={author}
+                        type='button'
+                        className={get_string_from_object({
+                          'tvc-author-column-item': true,
+                          '-active': author === selected_author
+                        })}
+                        onClick={() => set_selected_author(author)}>
+                        <span className='tvc-author-column-name'>{author}</span>
+                        <span className='tvc-author-column-count'>{count}</span>
+                      </button>
+                    ))}
                   </div>
-                )}
-
-                <div className='table-view-main'>
-                  <div className='table-view-header'>
-                    <TextField
-                      size='small'
-                      label='Filter Views'
-                      placeholder='Filter views'
-                      value={input_value}
-                      onChange={handle_input_change}
-                      autoComplete='off'
-                      inputRef={input_ref}
-                    />
-                  </div>
-                  <div className='table-view-list'>{render_list()}</div>
                 </div>
+              )}
+
+              <div className='table-view-main'>
+                <div className='table-view-header'>
+                  <TextField
+                    label='Filter Views'
+                    placeholder='Filter views'
+                    value={input_value}
+                    onChange={handle_input_change}
+                    autoComplete='off'
+                    input_ref={input_ref}
+                  />
+                </div>
+                <div className='table-view-list'>{render_list()}</div>
               </div>
             </div>
-          )}
+          </div>
+        )}
 
-          <TableViewModal
-            {...{
-              view: selected_edit_view,
-              edit_view_modal_open,
-              set_edit_view_modal_open,
-              on_view_change,
-              tags_by_view_id,
-              auto_tags_map,
-              tag_suggestions,
-              can_edit_tags: Boolean(
-                !disable_edit_view &&
-                selected_edit_view &&
-                selected_edit_view.view_username &&
-                selected_edit_view.view_username === table_username &&
-                on_add_user_tag &&
-                on_remove_user_tag
-              ),
-              on_add_user_tag,
+        <TableViewModal
+          {...{
+            view: selected_edit_view,
+            edit_view_modal_open,
+            set_edit_view_modal_open,
+            on_view_change,
+            tags_by_view_id,
+            auto_tags_map,
+            tag_suggestions,
+            can_edit_tags: Boolean(
+              !disable_edit_view &&
+              selected_edit_view &&
+              selected_edit_view.view_username &&
+              selected_edit_view.view_username === table_username &&
+              on_add_user_tag &&
               on_remove_user_tag
-            }}
-          />
-        </div>
-      </ClickAwayListener>
+            ),
+            on_add_user_tag,
+            on_remove_user_tag
+          }}
+        />
+      </div>
     </div>
   )
 }

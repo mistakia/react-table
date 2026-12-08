@@ -73,7 +73,7 @@ const find_input_by_label = (container, label) => {
     (node) => node.textContent.trim() === label
   )
   if (!label_node) return null
-  return label_node.closest('.MuiFormControl-root')?.querySelector('input')
+  return label_node.closest('.rt-text-field')?.querySelector('input')
 }
 
 // Fire one change event and leave the debounce window open.

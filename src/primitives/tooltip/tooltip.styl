@@ -1,0 +1,59 @@
+@import '../../styles/tokens.styl'
+
+// The bubble is the popper's surface in miniature — the lib's ground on a
+// subtle rule with the frame shadow — so a tooltip over a filter panel reads
+// as part of the same set rather than a foreign grey chip.
+.rt-tooltip
+  position fixed
+  z-index var(--rt-z-popper)
+  max-width 300px
+  padding $rt_space_xs $rt_space_sm
+  box-sizing border-box
+  border 1px solid $rt_border_subtle
+  border-radius $rt_radius_sm
+  background-color $rt_bg
+  box-shadow $rt_frame_shadow
+  font-family inherit
+  font-size $rt_font_size_micro
+  font-weight 500
+  line-height 1.4
+  color $rt_text
+  overflow-wrap break-word
+  pointer-events none
+
+// A rotated square sharing the bubble's ground and rule; the half inside the
+// bubble is hidden by the bubble's own ground.
+.rt-tooltip__arrow
+  position absolute
+  width 8px
+  height 8px
+  margin-left -4px
+  margin-top -4px
+  background-color $rt_bg
+  border 1px solid $rt_border_subtle
+  transform rotate(45deg)
+
+.rt-tooltip--top .rt-tooltip__arrow
+  top 100%
+  border-top-color transparent
+  border-left-color transparent
+
+.rt-tooltip--bottom .rt-tooltip__arrow
+  top 0
+  border-bottom-color transparent
+  border-right-color transparent
+
+.rt-tooltip--left .rt-tooltip__arrow
+  left 100%
+  border-bottom-color transparent
+  border-left-color transparent
+
+.rt-tooltip--right .rt-tooltip__arrow
+  left 0
+  border-top-color transparent
+  border-right-color transparent
+
+// A component child sits inside this span so the handlers reach the DOM
+// whatever props the component forwards; it draws no box of its own.
+.rt-tooltip__anchor
+  display contents

@@ -1,8 +1,8 @@
 import React from 'react'
 import PropTypes from 'prop-types'
-import Tooltip from '@mui/material/Tooltip'
 
 import { get_string_from_object } from '#src/utils'
+import Tooltip from '../primitives/tooltip/index.js'
 
 import './table-segmented-select.styl'
 

@@ -1,13 +1,11 @@
 import React, { useState, useCallback, useMemo, useEffect } from 'react'
 import PropTypes from 'prop-types'
-import SortIcon from '@mui/icons-material/Sort'
-import Autocomplete from '@mui/material/Autocomplete'
-import TextField from '@mui/material/TextField'
-import AddIcon from '@mui/icons-material/Add'
-import DeleteIcon from '@mui/icons-material/Delete'
-import IconButton from '@mui/material/IconButton'
-import ClickAwayListener from '@mui/material/ClickAwayListener'
 
+import Combobox from '../primitives/combobox/index.js'
+import TextField from '../primitives/text-field/index.js'
+import IconButton from '../primitives/icon-button/index.js'
+import Icon from '../primitives/icon/index.js'
+import { useClickAway } from '../primitives/popper/index.js'
 import './table-rank-aggregation-controls.styl'
 import { get_string_from_object } from '#src/utils'
 import {
@@ -104,34 +102,29 @@ const RankItem = React.memo(function RankItem({
   return (
     <div className='rank-item'>
       <div className='rank-item-column'>
-        <Autocomplete
-          size='small'
+        <Combobox
+          label='Column'
           options={all_columns}
-          value={rank_column}
-          componentsProps={{ popper: { style: { width: 'fit-content' } } }}
+          value={rank_column ?? null}
           onChange={handle_column_change}
-          getOptionLabel={(option) => option.column_id}
-          isOptionEqualToValue={(option, value) =>
+          get_option_label={(option) => option.column_id}
+          is_option_equal={(option, value) =>
             option.column_id === value.column_id
           }
-          renderInput={(params) => (
-            <TextField {...params} label='Column' variant='outlined' />
-          )}
         />
       </div>
       <div className='rank-item-weight'>
         <TextField
-          size='small'
+          full_width
           label='Weight'
           type='number'
-          variant='outlined'
           value={rank_weight}
           onChange={handle_weight_change}
         />
       </div>
       <div className='rank-item-remove'>
-        <IconButton size='small' onClick={handle_remove_click}>
-          <DeleteIcon />
+        <IconButton aria-label='Remove rank item' onClick={handle_remove_click}>
+          <Icon name='delete' />
         </IconButton>
       </div>
     </div>
@@ -154,6 +147,9 @@ const TableRankAggregationControls = ({
 }) => {
   const [container_expanded, set_container_expanded] = useState(false)
   const [container_closing, set_container_closing] = useState(false)
+  // MUI's Autocomplete held the chosen preset itself; the combobox is
+  // controlled, so the choice is kept here to stay shown in the field.
+  const [selected_preset, set_selected_preset] = useState(null)
 
   const items = useMemo(() => {
     const rank_param = table_state.rank_aggregation || []
@@ -173,6 +169,7 @@ const TableRankAggregationControls = ({
 
   const handle_preset_change = useCallback(
     (event, preset) => {
+      set_selected_preset(preset)
       if (!preset) {
         return
       }
@@ -284,61 +281,56 @@ const TableRankAggregationControls = ({
     }
   }, [container_expanded, handle_key_down])
 
+  const click_away_props = useClickAway({
+    active: container_expanded,
+    on_click_away: handle_click_away
+  })
+
   return (
-    <ClickAwayListener onClickAway={handle_click_away}>
+    <div
+      {...click_away_props}
+      className={get_string_from_object({
+        'table-expanding-control-container': true,
+        'table-rank-aggregation-container': true,
+        '-open': container_expanded,
+        '-closing': container_closing
+      })}>
       <div
-        className={get_string_from_object({
-          'table-expanding-control-container': true,
-          'table-rank-aggregation-container': true,
-          '-open': container_expanded,
-          '-closing': container_closing
-        })}>
-        <div
-          className='table-expanding-control-button'
-          onClick={handle_container_click}>
-          <SortIcon />
-          Rank
-        </div>
-        {container_expanded && (
-          <div className='table-rank-aggregation-content'>
-            {rank_aggregation_presets &&
-              rank_aggregation_presets.length > 0 && (
-                <div className='table-rank-aggregation-presets'>
-                  <Autocomplete
-                    size='small'
-                    options={rank_aggregation_presets}
-                    getOptionLabel={(option) =>
-                      option.label || option.preset_id
-                    }
-                    isOptionEqualToValue={(option, value) =>
-                      option.preset_id === value.preset_id
-                    }
-                    onChange={handle_preset_change}
-                    renderInput={(params) => (
-                      <TextField
-                        {...params}
-                        label='Preset'
-                        variant='outlined'
-                      />
-                    )}
-                  />
-                </div>
-              )}
-            {items}
-            <div className='table-rank-aggregation-add'>
-              <div
-                className='table-rank-aggregation-add-button'
-                onClick={handle_add_click}>
-                <AddIcon />
-                <div className='table-rank-aggregation-add-text'>
-                  Add rank item
-                </div>
+        className='table-expanding-control-button'
+        onClick={handle_container_click}>
+        <Icon name='sort' />
+        Rank
+      </div>
+      {container_expanded && (
+        <div className='table-rank-aggregation-content'>
+          {rank_aggregation_presets && rank_aggregation_presets.length > 0 && (
+            <div className='table-rank-aggregation-presets'>
+              <Combobox
+                label='Preset'
+                options={rank_aggregation_presets}
+                value={selected_preset}
+                get_option_label={(option) => option.label || option.preset_id}
+                is_option_equal={(option, value) =>
+                  option.preset_id === value.preset_id
+                }
+                onChange={handle_preset_change}
+              />
+            </div>
+          )}
+          {items}
+          <div className='table-rank-aggregation-add'>
+            <div
+              className='table-rank-aggregation-add-button'
+              onClick={handle_add_click}>
+              <Icon name='add' small />
+              <div className='table-rank-aggregation-add-text'>
+                Add rank item
               </div>
             </div>
           </div>
-        )}
-      </div>
-    </ClickAwayListener>
+        </div>
+      )}
+    </div>
   )
 }
 

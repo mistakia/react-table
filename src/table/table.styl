@@ -23,7 +23,7 @@
   top 0
   z-index 4
 
-  .MuiLinearProgress-root
+  .rt-progress-bar
     height 4px
     width 100%
     margin-left 29px
@@ -77,41 +77,10 @@
     z-index 3
     gap 16px
 
-    .table-view-menu
-      min-width fit-content
-
     // The toolbar row is withheld, and with it the 16px gap that set the card
     // off from what follows; this keeps that spacing for the extension.
     &.-view-building
       padding-bottom 16px
-
-  .table-state-container
-    display flex
-    align-items center
-    .table-state-item
-      border-radius 14px
-      margin-right 6px
-      display inline-flex
-      .table-state-item-content
-        user-select none
-        transition background 20ms ease-in 0s
-        cursor pointer
-        font-size 14px
-        display inline-flex
-        align-items center
-        justify-content center
-        white-space nowrap
-        border-radius 32px
-        height 24px
-        line-height 24px
-        padding 0px 8px
-        border 1px solid rt_fade($rt_state_chip, 35)
-        color $rt_state_chip
-        background rt_fade($rt_state_chip, 3)
-        svg
-          position relative
-          height 0.8em
-          width 0.8em
 
   &.noselect
     -webkit-touch-callout none
@@ -460,11 +429,6 @@
 
     .table-top-container
       width calc(100vw - 16px)
-
-    .table-view-menu
-      width 100%
-      .MuiTextField-root
-        width 100%
 
 .table-footer-metadata
   font-size 12px

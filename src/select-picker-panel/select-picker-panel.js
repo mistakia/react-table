@@ -1,8 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
-import CheckIcon from '@mui/icons-material/Check'
-import SearchIcon from '@mui/icons-material/Search'
 
+import Icon from '../primitives/icon/index.js'
 import { get_string_from_object } from '#src/utils'
 
 import './select-picker-panel.styl'
@@ -165,7 +164,7 @@ export default function SelectPickerPanel({
           {item.mixed ? (
             '–'
           ) : item.selected ? (
-            <CheckIcon fontSize='inherit' />
+            <Icon name='check' className='rt-spp-indicator-mark' />
           ) : null}
         </span>
         {render_icon(item.icon)}
@@ -287,11 +286,7 @@ export default function SelectPickerPanel({
             )}
             {should_search && (
               <div className='rt-spp-search'>
-                <SearchIcon
-                  className='rt-spp-search-icon'
-                  fontSize='small'
-                  aria-hidden='true'
-                />
+                <Icon name='search' className='rt-spp-search-icon' />
                 <input
                   type='text'
                   autoFocus

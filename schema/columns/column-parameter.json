@@ -43,6 +43,10 @@
       "type": "boolean",
       "description": "Whether this parameter should be disabled when row axes are applied"
     },
+    "disable_future": {
+      "type": "boolean",
+      "description": "For a DATE parameter, cap the date input at today so a future date cannot be chosen"
+    },
     "enable_on_row_axes": {
       "type": "array",
       "items": { "type": "string" },

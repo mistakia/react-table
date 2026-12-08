@@ -1,9 +1,9 @@
 import React, { useState } from 'react'
 import PropTypes from 'prop-types'
-import Slider from '@mui/material/Slider'
-import Button from '@mui/material/Button'
-import Checkbox from '@mui/material/Checkbox'
 
+import Button from '../primitives/button/index.js'
+import Checkbox from '../primitives/checkbox/index.js'
+import RangeSlider from '../primitives/range-slider/index.js'
 import FilterBase from '#src/filter-base'
 import { format_column_params } from '#src/utils/format-column-params.js'
 
@@ -64,7 +64,7 @@ export default function ColumnParamRangeFilter({
       max,
       handle_change
     })
-  const handle_range_change = (event) => set_value(event.target.value)
+  const handle_range_change = (event, next_value) => set_value(next_value)
   const handle_preset_select = (preset) => {
     set_value(preset.values)
     handle_change(preset.values)
@@ -232,13 +232,14 @@ function create_filter_body({
         </div>
       )}
       <div className='column-param-filter-body'>
-        <Slider
+        <RangeSlider
           value={value}
           onChange={handle_range_change}
-          track={is_single ? false : 'normal'}
           step={step}
           min={min}
           max={max}
+          aria-label={label}
+          thumb_labels={[`${label} minimum`, `${label} maximum`]}
         />
         {!is_default && (
           <div className='column-param-filter-buttons'>

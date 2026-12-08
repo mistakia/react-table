@@ -1,14 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react'
 import PropTypes from 'prop-types'
-import Popper from '@mui/material/Popper'
-import { ClickAwayListener } from '@mui/base/ClickAwayListener'
+
+import Popper from '../primitives/popper/index.js'
 
 import './filter-base.styl'
 
 /**
  * `class_name` is a SCOPING SEAM, and it exists because the popper portals.
  *
- * MUI's `Popper` mounts its content on `document.body`, so the dropdown is not
+ * The popper mounts its content on `document.body`, so the dropdown is not
  * a descendant of whatever the consumer wrapped this control in — a consumer
  * stylesheet written as `.my-page .table-filter-item-dropdown` matches nothing,
  * and the only selector that does reach it is the bare class, which repaints
@@ -38,43 +38,38 @@ export default function FilterBase({
     set_visible(false)
   }, [trigger_close])
 
+  // The popper's click-away is decided by the React tree, so a popper a
+  // consumer portals from inside `body` (league's year selector) counts as
+  // inside and does not close this one. The trigger is the anchor, which the
+  // click-away ignores, so its own toggle is the only thing a press on it does.
   return (
-    <ClickAwayListener
-      onClickAway={() => set_visible(false)}
-      mouseEvent='onMouseDown'>
-      <div>
-        <div
-          className={
-            class_name ? `table-filter-item ${class_name}` : 'table-filter-item'
-          }
-          onClick={handle_toggle_click}
-          ref={button_ref}>
-          <div className='table-filter-item-label'>{label}</div>
-          <div className='table-filter-item-selection' style={selection_style}>
-            {selected_label}
-          </div>
+    <div>
+      <div
+        className={
+          class_name ? `table-filter-item ${class_name}` : 'table-filter-item'
+        }
+        onClick={handle_toggle_click}
+        ref={button_ref}>
+        <div className='table-filter-item-label'>{label}</div>
+        <div className='table-filter-item-selection' style={selection_style}>
+          {selected_label}
         </div>
-        <Popper
-          open={visible}
-          anchorEl={button_ref.current}
-          placement='bottom-start'
-          className={
-            class_name
-              ? `table-filter-item-dropdown table-popper ${class_name}`
-              : 'table-filter-item-dropdown table-popper'
-          }
-          modifiers={[
-            {
-              name: 'preventOverflow',
-              enabled: true,
-              options: { padding: 16, altAxis: true, tether: false }
-            },
-            { name: 'flip', enabled: true, options: { padding: 16 } }
-          ]}>
-          {body}
-        </Popper>
       </div>
-    </ClickAwayListener>
+      <Popper
+        open={visible}
+        anchor_el={button_ref.current}
+        on_close={() => set_visible(false)}
+        click_away_event='mousedown'
+        placement='bottom-start'
+        viewport_pad={16}
+        className={
+          class_name
+            ? `table-filter-item-dropdown table-popper ${class_name}`
+            : 'table-filter-item-dropdown table-popper'
+        }>
+        {body}
+      </Popper>
+    </div>
   )
 }
 

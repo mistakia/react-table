@@ -1,6 +1,6 @@
 # React Table
 
-A virtualized React table built on TanStack/react-table and Material-UI. Renders large datasets, supports parameterized filtering, custom views, row axes, rank aggregation, search, and CSV / JSON / Markdown export.
+A virtualized React table built on TanStack/react-table, with its own primitives for every control. Renders large datasets, supports parameterized filtering, custom views, row axes, rank aggregation, search, and CSV / JSON / Markdown export.
 
 ## Capabilities
 

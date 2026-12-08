@@ -7,18 +7,6 @@ import React, {
   useEffect
 } from 'react'
 import PropTypes from 'prop-types'
-import AddIcon from '@mui/icons-material/Add'
-import { Popper } from '@mui/base/Popper'
-import { ClickAwayListener } from '@mui/base/ClickAwayListener'
-import FilterListIcon from '@mui/icons-material/FilterList'
-import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward'
-import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward'
-import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
-import WarningAmberIcon from '@mui/icons-material/WarningAmber'
-import Tooltip from '@mui/material/Tooltip'
-import IconButton from '@mui/material/IconButton'
-import CheckBoxIcon from '@mui/icons-material/CheckBox'
-import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank'
 
 import { get_string_from_object } from '#src/utils'
 import { format_column_params } from '#src/utils/format-column-params.js'
@@ -33,6 +21,10 @@ import DataTypeIcon from '#src/data-type-icon'
 import ColumnQuickFilter from '#src/column-quick-filter'
 import { table_context } from '#src/table-context'
 import { is_same_chart_column } from '#src/utils/resolve-chart-column.js'
+import Icon from '../primitives/icon/index.js'
+import IconButton from '../primitives/icon-button/index.js'
+import Popper from '../primitives/popper/index.js'
+import Tooltip from '../primitives/tooltip/index.js'
 
 import './table-header.styl'
 
@@ -46,15 +38,13 @@ export function AddColumnAction({ set_column_controls_open, table_state }) {
       className='cell add-column-action'
       style={{ width: ADD_COLUMN_ACTION_WIDTH }}>
       <div className='cell-content'>
-        <Tooltip
-          title='Add Column'
-          placement='top'
-          enterDelay={700}
-          enterNextDelay={300}>
+        <Tooltip title='Add Column' placement='top' enter_delay={700}>
           <IconButton
+            aria-label='Add Column'
+            size='medium'
             onClick={() => set_column_controls_open(true)}
             className='add-column-action-button'>
-            <AddIcon />
+            <Icon name='add' />
           </IconButton>
         </Tooltip>
       </div>
@@ -115,8 +105,8 @@ const TableHeader = ({ header, column, table }) => {
     set_opened_by_hover(false)
   }, [])
 
-  // A click inside the menu no longer reaches the away handler now that the
-  // Popper is nested, so one-shot actions have to dismiss the menu themselves.
+  // A click inside the menu is not a click away, so one-shot actions have to
+  // dismiss the menu themselves.
   // Toggles (scatter, bar chart) and the quick filter deliberately do not —
   // they are read and adjusted in place.
   const close_popper = useCallback(() => {
@@ -358,8 +348,7 @@ const TableHeader = ({ header, column, table }) => {
         <Tooltip
           title={header.column.columnDef.header}
           placement='top'
-          enterDelay={700}
-          enterNextDelay={300}>
+          enter_delay={700}>
           <div
             className='cell-content'
             style={{
@@ -389,172 +378,289 @@ const TableHeader = ({ header, column, table }) => {
 
   const description = header.column.columnDef.description
 
-  // The Popper must stay INSIDE the ClickAwayListener's wrapped node. It
-  // portals to body either way, so this is a React-tree question, not a DOM
-  // one: the listener judges anything outside the wrapped subtree "away", and
-  // its document-level touchend fires before the menu item's click. A popper
-  // rendered as a sibling therefore unmounted on touchend and the tap never
-  // landed — every menu item was dead on mobile Safari while desktop, where
-  // the away handler is a document click that runs after React's, looked fine.
-  // The wrapper is display:contents so the cell remains a direct flex child of
-  // .row; a laid-out wrapper would break `flex 0 0 auto` and sticky offsets.
+  // The menu closes on a press outside both the cell and the menu. The popper
+  // decides "inside" by the React tree, so a tap on a menu item is inside even
+  // though the menu is portaled: its touchend must not unmount the item before
+  // the click lands, which left every item dead on mobile Safari when the menu
+  // sat outside the old click-away wrapper.
   return (
-    <ClickAwayListener
-      onClickAway={() => {
-        clearTimeout(close_timer_ref.current)
-        set_popper_open(false)
-        set_opened_by_hover(false)
-      }}>
-      <div className='header-cell-container'>
-        <div
-          {...{
-            className: get_string_from_object({
-              cell: true,
-              sorted: is_sorted,
-              group_end: is_group_end,
-              border_bottom: !header.isPlaceholder,
-              sticky: is_sticky
-            }),
-            colSpan: header.colSpan,
-            ref: anchor_el,
-            ...(table_state?.disable_column_controls
-              ? {}
-              : { onClick: handle_click }),
-            ...(header.isPlaceholder || table_state?.disable_column_controls
-              ? {}
-              : {
-                  onMouseEnter: handle_mouse_enter,
-                  onMouseLeave: handle_mouse_leave
-                }),
-            style: { width, left: sticky_left_value }
-          }}>
-          <div className='cell-content'>
-            <div
-              style={{
-                display: 'flex ',
-                alignItems: 'center',
-                height: '100%'
-              }}>
-              {width > 90 && !header.isPlaceholder && (
-                <div className='header-icon'>
-                  <DataTypeIcon data_type={column.columnDef.data_type} />
-                </div>
-              )}
-              {!header.isPlaceholder && (
-                <div style={{ flex: 1 }}>
-                  {column.columnDef.header_label}
-                  {!is_grouped && param_suffix ? ` · ${param_suffix}` : ''}
-                </div>
-              )}
-              {no_data_title && !header.isPlaceholder && (
-                <Tooltip title={no_data_title} placement='top'>
-                  <div className='header-no-data-icon'>
-                    <WarningAmberIcon />
-                  </div>
-                </Tooltip>
-              )}
-              {is_sorted && column_sort_direction === 'asc' && (
-                <div className='header-sort-icon'>
-                  <ArrowUpwardIcon />
-                </div>
-              )}
-              {is_sorted && column_sort_direction === 'desc' && (
-                <div className='header-sort-icon'>
-                  <ArrowDownwardIcon />
-                </div>
-              )}
-            </div>
-          </div>
-          <div
-            {...{
-              onMouseDown: header.getResizeHandler(),
-              onTouchStart: header.getResizeHandler(),
-              className: get_string_from_object({
-                resizer: true,
-                is_resizing: header.column.getIsResizing()
+    <>
+      <div
+        {...{
+          className: get_string_from_object({
+            cell: true,
+            sorted: is_sorted,
+            group_end: is_group_end,
+            border_bottom: !header.isPlaceholder,
+            sticky: is_sticky
+          }),
+          colSpan: header.colSpan,
+          ref: anchor_el,
+          ...(table_state?.disable_column_controls
+            ? {}
+            : { onClick: handle_click }),
+          ...(header.isPlaceholder || table_state?.disable_column_controls
+            ? {}
+            : {
+                onMouseEnter: handle_mouse_enter,
+                onMouseLeave: handle_mouse_leave
               }),
-              style: {
-                transform: header.column.getIsResizing()
-                  ? `translateX(${
-                      table.getState().columnSizingInfo.deltaOffset
-                    }px)`
-                  : ''
-              }
-            }}
-          />
-        </div>
-        {!table_state?.disable_column_controls && (
-          <Popper
-            className={get_string_from_object({
-              'table-popper': true,
-              'header-popper': true,
-              // The quick-filter panel needs room for two side-by-side inputs;
-              // the menu's own width is sized for a list of rows.
-              'has-column-quick-filter':
-                Boolean(column.columnDef.column_id) ||
-                Boolean(row_axis_filter_values)
-            })}
-            anchorEl={anchor_el.current}
-            open={popper_open}
-            placement='bottom'
-            style={{ zIndex: 1000 }}
-            modifiers={[
-              {
-                name: 'offset',
-                options: {
-                  offset: [0, 0]
-                }
-              }
-            ]}
-            onMouseEnter={handle_mouse_enter}
-            onMouseLeave={handle_mouse_leave}>
-            {description && (
-              <div className='header-text header-description'>
-                {description}
+          style: { width, left: sticky_left_value }
+        }}>
+        <div className='cell-content'>
+          <div
+            style={{
+              display: 'flex ',
+              alignItems: 'center',
+              height: '100%'
+            }}>
+            {width > 90 && !header.isPlaceholder && (
+              <div className='header-icon'>
+                <DataTypeIcon data_type={column.columnDef.data_type} />
               </div>
             )}
-            <div style={{ paddingTop: '6px', paddingBottom: '6px' }}>
-              {/* can not remove split columns from here. A prefix column also
+            {!header.isPlaceholder && (
+              <div style={{ flex: 1 }}>
+                {column.columnDef.header_label}
+                {!is_grouped && param_suffix ? ` · ${param_suffix}` : ''}
+              </div>
+            )}
+            {no_data_title && !header.isPlaceholder && (
+              <Tooltip title={no_data_title} placement='top'>
+                <div className='header-no-data-icon'>
+                  <Icon name='warning-amber' />
+                </div>
+              </Tooltip>
+            )}
+            {is_sorted && column_sort_direction === 'asc' && (
+              <div className='header-sort-icon'>
+                <Icon name='arrow-upward' />
+              </div>
+            )}
+            {is_sorted && column_sort_direction === 'desc' && (
+              <div className='header-sort-icon'>
+                <Icon name='arrow-downward' />
+              </div>
+            )}
+          </div>
+        </div>
+        <div
+          {...{
+            onMouseDown: header.getResizeHandler(),
+            onTouchStart: header.getResizeHandler(),
+            className: get_string_from_object({
+              resizer: true,
+              is_resizing: header.column.getIsResizing()
+            }),
+            style: {
+              transform: header.column.getIsResizing()
+                ? `translateX(${
+                    table.getState().columnSizingInfo.deltaOffset
+                  }px)`
+                : ''
+            }
+          }}
+        />
+      </div>
+      {!table_state?.disable_column_controls && (
+        <Popper
+          className={get_string_from_object({
+            'table-popper': true,
+            'header-popper': true,
+            // The quick-filter panel needs room for two side-by-side inputs;
+            // the menu's own width is sized for a list of rows.
+            'has-column-quick-filter':
+              Boolean(column.columnDef.column_id) ||
+              Boolean(row_axis_filter_values)
+          })}
+          anchor_el={anchor_el.current}
+          open={popper_open}
+          on_close={close_popper}
+          placement='bottom'
+          offset={0}
+          onMouseEnter={handle_mouse_enter}
+          onMouseLeave={handle_mouse_leave}>
+          {description && (
+            <div className='header-text header-description'>{description}</div>
+          )}
+          <div style={{ paddingTop: '6px', paddingBottom: '6px' }}>
+            {/* can not remove split columns from here. A prefix column also
                 carries a column_id but lives in table_state.prefix_columns, so
                 the index resolver above can only answer -1 for it — offering
                 removal handed -1 to a splice-by-index removal, which read an
                 undefined slot and threw. */}
-              {Boolean(column.columnDef.column_id) &&
-                table_state_columns_index !== -1 && (
-                  <div className='header-menu-item'>
-                    <div
-                      className='header-menu-item-button'
-                      onClick={() =>
-                        set_column_hidden_by_index(table_state_columns_index)
-                      }>
-                      <div className='header-menu-item-icon'>
-                        <VisibilityOffIcon />
-                      </div>
-                      <div>Remove column</div>
+            {Boolean(column.columnDef.column_id) &&
+              table_state_columns_index !== -1 && (
+                <div className='header-menu-item'>
+                  <div
+                    className='header-menu-item-button'
+                    onClick={() =>
+                      set_column_hidden_by_index(table_state_columns_index)
+                    }>
+                    <div className='header-menu-item-icon'>
+                      <Icon name='visibility-off' />
                     </div>
+                    <div>Remove column</div>
                   </div>
-                )}
-              {is_sortable && (
-                <>
-                  <div className='header-menu-item'>
-                    <div
-                      className={get_string_from_object({
-                        'header-menu-item-button': true,
-                        selected:
-                          is_sorted &&
-                          !is_multi &&
-                          column_sort_direction === 'asc'
-                      })}
-                      onClick={handle_sort_ascending}>
-                      <div className='header-menu-item-icon'>
-                        <ArrowUpwardIcon />
-                      </div>
-                      <div>
-                        {is_sorted &&
+                </div>
+              )}
+            {is_sortable && (
+              <>
+                <div className='header-menu-item'>
+                  <div
+                    className={get_string_from_object({
+                      'header-menu-item-button': true,
+                      selected:
+                        is_sorted &&
                         !is_multi &&
                         column_sort_direction === 'asc'
-                          ? 'Remove ascending sort'
-                          : 'Sort ascending'}
+                    })}
+                    onClick={handle_sort_ascending}>
+                    <div className='header-menu-item-icon'>
+                      <Icon name='arrow-upward' />
+                    </div>
+                    <div>
+                      {is_sorted && !is_multi && column_sort_direction === 'asc'
+                        ? 'Remove ascending sort'
+                        : 'Sort ascending'}
+                    </div>
+                  </div>
+                </div>
+                <div className='header-menu-item'>
+                  <div
+                    className={get_string_from_object({
+                      'header-menu-item-button': true,
+                      selected:
+                        is_sorted &&
+                        !is_multi &&
+                        column_sort_direction === 'desc'
+                    })}
+                    onClick={handle_sort_descending}>
+                    <div className='header-menu-item-icon'>
+                      <Icon name='arrow-downward' />
+                    </div>
+                    <div>
+                      {is_sorted &&
+                      !is_multi &&
+                      column_sort_direction === 'desc'
+                        ? 'Remove descending sort'
+                        : 'Sort descending'}
+                    </div>
+                  </div>
+                </div>
+                {has_other_sort && !table_state?.disable_multi_sort && (
+                  <>
+                    <div className='header-menu-item'>
+                      <div
+                        className={get_string_from_object({
+                          'header-menu-item-button': true,
+                          selected:
+                            is_sorted &&
+                            is_multi &&
+                            column_sort_direction === 'asc'
+                        })}
+                        onClick={handle_sort_ascending_multi}>
+                        <div className='header-menu-item-icon'>
+                          <Icon name='arrow-upward' />
+                        </div>
+                        <div>
+                          {is_sorted &&
+                          is_multi &&
+                          column_sort_direction === 'asc'
+                            ? 'Remove ascending sort (multi)'
+                            : 'Sort ascending (multi)'}
+                        </div>
+                      </div>
+                    </div>
+                    <div className='header-menu-item'>
+                      <div
+                        className={get_string_from_object({
+                          'header-menu-item-button': true,
+                          selected:
+                            is_sorted &&
+                            is_multi &&
+                            column_sort_direction === 'desc'
+                        })}
+                        onClick={handle_sort_descending_multi}>
+                        <div className='header-menu-item-icon'>
+                          <Icon name='arrow-downward' />
+                        </div>
+                        <div>
+                          {is_sorted &&
+                          is_multi &&
+                          column_sort_direction === 'desc'
+                            ? 'Remove descending sort (multi)'
+                            : 'Sort descending (multi)'}
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </>
+            )}
+            {row_axis_filter_values && (
+              <>
+                <div className='header-menu-divider'></div>
+                <ColumnQuickFilter
+                  column_id={column.id}
+                  data_type={TABLE_DATA_TYPES.SELECT}
+                  column_values={row_axis_filter_values}
+                  disable_null_checks
+                  range_bounds={
+                    row_axis_filter_values.length > 0 &&
+                    row_axis_filter_values.every(
+                      (value) => typeof value === 'number'
+                    )
+                  }
+                />
+              </>
+            )}
+            {Boolean(column.columnDef.column_id) && (
+              <>
+                <div className='header-menu-divider'></div>
+                <ColumnQuickFilter
+                  {...{
+                    column_id,
+                    column_index,
+                    data_type,
+                    params:
+                      table_state.columns?.[table_state_columns_index]?.params
+                  }}
+                />
+                <div className='header-menu-item'>
+                  <div
+                    className='header-menu-item-button'
+                    onClick={handle_open_filter}>
+                    <div className='header-menu-item-icon'>
+                      <Icon name='filter-list' />
+                    </div>
+                    <div>Advanced filter</div>
+                  </div>
+                </div>
+              </>
+            )}
+            {data_type === TABLE_DATA_TYPES.NUMBER &&
+              !table_state.disable_scatter_plot && (
+                <>
+                  <div className='header-menu-divider'></div>
+                  <div className='header-menu-item'>
+                    <div
+                      className={get_string_from_object({
+                        'header-menu-item-button': true,
+                        selected: is_selected_for_scatter_x
+                      })}
+                      onClick={handle_select_for_scatter_x}>
+                      <div className='header-menu-item-icon'>
+                        {is_selected_for_scatter_x ? (
+                          <Icon name='check-box' />
+                        ) : (
+                          <Icon name='check-box-outline-blank' />
+                        )}
+                      </div>
+                      <div>
+                        {is_selected_for_scatter_x
+                          ? 'Unselect for scatter plot X'
+                          : 'Select for scatter plot X'}
                       </div>
                     </div>
                   </div>
@@ -562,203 +668,64 @@ const TableHeader = ({ header, column, table }) => {
                     <div
                       className={get_string_from_object({
                         'header-menu-item-button': true,
-                        selected:
-                          is_sorted &&
-                          !is_multi &&
-                          column_sort_direction === 'desc'
+                        selected: is_selected_for_scatter_y
                       })}
-                      onClick={handle_sort_descending}>
+                      onClick={handle_select_for_scatter_y}>
                       <div className='header-menu-item-icon'>
-                        <ArrowDownwardIcon />
+                        {is_selected_for_scatter_y ? (
+                          <Icon name='check-box' />
+                        ) : (
+                          <Icon name='check-box-outline-blank' />
+                        )}
                       </div>
                       <div>
-                        {is_sorted &&
-                        !is_multi &&
-                        column_sort_direction === 'desc'
-                          ? 'Remove descending sort'
-                          : 'Sort descending'}
+                        {is_selected_for_scatter_y
+                          ? 'Unselect for scatter plot Y'
+                          : 'Select for scatter plot Y'}
                       </div>
                     </div>
                   </div>
-                  {has_other_sort && !table_state?.disable_multi_sort && (
-                    <>
-                      <div className='header-menu-item'>
-                        <div
-                          className={get_string_from_object({
-                            'header-menu-item-button': true,
-                            selected:
-                              is_sorted &&
-                              is_multi &&
-                              column_sort_direction === 'asc'
-                          })}
-                          onClick={handle_sort_ascending_multi}>
-                          <div className='header-menu-item-icon'>
-                            <ArrowUpwardIcon />
-                          </div>
-                          <div>
-                            {is_sorted &&
-                            is_multi &&
-                            column_sort_direction === 'asc'
-                              ? 'Remove ascending sort (multi)'
-                              : 'Sort ascending (multi)'}
-                          </div>
-                        </div>
-                      </div>
-                      <div className='header-menu-item'>
-                        <div
-                          className={get_string_from_object({
-                            'header-menu-item-button': true,
-                            selected:
-                              is_sorted &&
-                              is_multi &&
-                              column_sort_direction === 'desc'
-                          })}
-                          onClick={handle_sort_descending_multi}>
-                          <div className='header-menu-item-icon'>
-                            <ArrowDownwardIcon />
-                          </div>
-                          <div>
-                            {is_sorted &&
-                            is_multi &&
-                            column_sort_direction === 'desc'
-                              ? 'Remove descending sort (multi)'
-                              : 'Sort descending (multi)'}
-                          </div>
-                        </div>
-                      </div>
-                    </>
-                  )}
+                  <div className='header-text small'>
+                    Select an X and Y column to generate a scatter plot. Once
+                    both are selected, you can show the scatter plot.
+                  </div>
                 </>
               )}
-              {row_axis_filter_values && (
+            {data_type === TABLE_DATA_TYPES.NUMBER &&
+              !table_state.disable_bar_chart && (
                 <>
                   <div className='header-menu-divider'></div>
-                  <ColumnQuickFilter
-                    column_id={column.id}
-                    data_type={TABLE_DATA_TYPES.SELECT}
-                    column_values={row_axis_filter_values}
-                    disable_null_checks
-                    range_bounds={
-                      row_axis_filter_values.length > 0 &&
-                      row_axis_filter_values.every(
-                        (value) => typeof value === 'number'
-                      )
-                    }
-                  />
-                </>
-              )}
-              {Boolean(column.columnDef.column_id) && (
-                <>
-                  <div className='header-menu-divider'></div>
-                  <ColumnQuickFilter
-                    {...{
-                      column_id,
-                      column_index,
-                      data_type,
-                      params:
-                        table_state.columns?.[table_state_columns_index]?.params
-                    }}
-                  />
                   <div className='header-menu-item'>
                     <div
-                      className='header-menu-item-button'
-                      onClick={handle_open_filter}>
+                      className={get_string_from_object({
+                        'header-menu-item-button': true,
+                        selected: is_selected_for_bar_chart
+                      })}
+                      onClick={handle_select_for_bar_chart}>
                       <div className='header-menu-item-icon'>
-                        <FilterListIcon />
+                        {is_selected_for_bar_chart ? (
+                          <Icon name='check-box' />
+                        ) : (
+                          <Icon name='check-box-outline-blank' />
+                        )}
                       </div>
-                      <div>Advanced filter</div>
+                      <div>
+                        {is_selected_for_bar_chart
+                          ? 'Unselect for bar chart'
+                          : 'Select for bar chart'}
+                      </div>
                     </div>
+                  </div>
+                  <div className='header-text small'>
+                    Ranks every row by this column as a bar chart. Only one
+                    column at a time.
                   </div>
                 </>
               )}
-              {data_type === TABLE_DATA_TYPES.NUMBER &&
-                !table_state.disable_scatter_plot && (
-                  <>
-                    <div className='header-menu-divider'></div>
-                    <div className='header-menu-item'>
-                      <div
-                        className={get_string_from_object({
-                          'header-menu-item-button': true,
-                          selected: is_selected_for_scatter_x
-                        })}
-                        onClick={handle_select_for_scatter_x}>
-                        <div className='header-menu-item-icon'>
-                          {is_selected_for_scatter_x ? (
-                            <CheckBoxIcon />
-                          ) : (
-                            <CheckBoxOutlineBlankIcon />
-                          )}
-                        </div>
-                        <div>
-                          {is_selected_for_scatter_x
-                            ? 'Unselect for scatter plot X'
-                            : 'Select for scatter plot X'}
-                        </div>
-                      </div>
-                    </div>
-                    <div className='header-menu-item'>
-                      <div
-                        className={get_string_from_object({
-                          'header-menu-item-button': true,
-                          selected: is_selected_for_scatter_y
-                        })}
-                        onClick={handle_select_for_scatter_y}>
-                        <div className='header-menu-item-icon'>
-                          {is_selected_for_scatter_y ? (
-                            <CheckBoxIcon />
-                          ) : (
-                            <CheckBoxOutlineBlankIcon />
-                          )}
-                        </div>
-                        <div>
-                          {is_selected_for_scatter_y
-                            ? 'Unselect for scatter plot Y'
-                            : 'Select for scatter plot Y'}
-                        </div>
-                      </div>
-                    </div>
-                    <div className='header-text small'>
-                      Select an X and Y column to generate a scatter plot. Once
-                      both are selected, you can show the scatter plot.
-                    </div>
-                  </>
-                )}
-              {data_type === TABLE_DATA_TYPES.NUMBER &&
-                !table_state.disable_bar_chart && (
-                  <>
-                    <div className='header-menu-divider'></div>
-                    <div className='header-menu-item'>
-                      <div
-                        className={get_string_from_object({
-                          'header-menu-item-button': true,
-                          selected: is_selected_for_bar_chart
-                        })}
-                        onClick={handle_select_for_bar_chart}>
-                        <div className='header-menu-item-icon'>
-                          {is_selected_for_bar_chart ? (
-                            <CheckBoxIcon />
-                          ) : (
-                            <CheckBoxOutlineBlankIcon />
-                          )}
-                        </div>
-                        <div>
-                          {is_selected_for_bar_chart
-                            ? 'Unselect for bar chart'
-                            : 'Select for bar chart'}
-                        </div>
-                      </div>
-                    </div>
-                    <div className='header-text small'>
-                      Ranks every row by this column as a bar chart. Only one
-                      column at a time.
-                    </div>
-                  </>
-                )}
-            </div>
-          </Popper>
-        )}
-      </div>
-    </ClickAwayListener>
+          </div>
+        </Popper>
+      )}
+    </>
   )
 }
 

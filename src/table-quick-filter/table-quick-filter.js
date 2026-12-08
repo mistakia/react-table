@@ -1,10 +1,10 @@
 import React from 'react'
 import PropTypes from 'prop-types'
-import Checkbox from '@mui/material/Checkbox'
 
 import { get_string_from_object } from '#src/utils'
 import { resolve_column_filter_state } from '#src/utils/column-filter-state.js'
 import FilterBase from '#src/filter-base'
+import Checkbox from '../primitives/checkbox/index.js'
 
 export default function TableQuickFilter({
   column,

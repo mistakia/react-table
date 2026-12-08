@@ -1,13 +1,5 @@
 import React, { useCallback, useMemo, useRef, useState, useEffect } from 'react'
 import PropTypes from 'prop-types'
-import ClickAwayListener from '@mui/material/ClickAwayListener'
-import Checkbox from '@mui/material/Checkbox'
-import TextField from '@mui/material/TextField'
-import Autocomplete from '@mui/material/Autocomplete'
-import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank'
-import CheckBoxIcon from '@mui/icons-material/CheckBox'
-import CallSplitIcon from '@mui/icons-material/CallSplit'
-import Alert from '@mui/material/Alert'
 
 import {
   get_string_from_object,
@@ -16,11 +8,13 @@ import {
 import resolve_row_axis_conflicts from '#src/utils/resolve-row-axis-conflicts.js'
 import get_row_axis_label from '#src/utils/get-row-axis-label.js'
 import { MENU_CLOSE_TIMEOUT } from '#src/constants.mjs'
+import Combobox from '../primitives/combobox/index.js'
+import Checkbox from '../primitives/checkbox/index.js'
+import Alert from '../primitives/alert/index.js'
+import Icon from '../primitives/icon/index.js'
+import { useClickAway } from '../primitives/popper/index.js'
 
 import './table-row-axes-controls.styl'
-
-const icon = <CheckBoxOutlineBlankIcon fontSize='small' />
-const checkedIcon = <CheckBoxIcon fontSize='small' />
 
 const TableRowAxesControls = ({
   table_state,
@@ -33,7 +27,11 @@ const TableRowAxesControls = ({
   const [row_axes_controls_open, set_row_axes_controls_open] = useState(false)
   const [local_table_state, set_local_table_state] = useState(table_state)
   const [closing, set_closing] = useState(false)
-  const filter_input_ref = useRef(null)
+  // The combobox keeps its input to itself, so the input is found inside
+  // this wrapper when the panel opens.
+  const input_container_ref = useRef(null)
+  const get_filter_input = () =>
+    input_container_ref.current?.querySelector('input') || null
 
   // Kept in sync with the `-open` width in table-row-axes-controls.styl.
   const open_width = useMemo(() => {
@@ -59,16 +57,14 @@ const TableRowAxesControls = ({
       setTimeout(() => {
         if (window.innerWidth < 768) {
           setTimeout(() => {
-            if (filter_input_ref.current) filter_input_ref.current.focus()
+            get_filter_input()?.focus()
           }, 400)
-        } else if (filter_input_ref.current) {
-          filter_input_ref.current.focus()
+        } else {
+          get_filter_input()?.focus()
         }
       }, 300)
     } else if (!row_axes_controls_open && was_menu_open.current) {
-      if (filter_input_ref.current) {
-        filter_input_ref.current.blur()
-      }
+      get_filter_input()?.blur()
     }
 
     was_menu_open.current = row_axes_controls_open
@@ -164,114 +160,109 @@ const TableRowAxesControls = ({
     [local_table_state.row_axes, row_axis_conflicts]
   )
 
+  const click_away_props = useClickAway({
+    active: row_axes_controls_open,
+    on_click_away: handle_click_away
+  })
+
   return (
-    <ClickAwayListener onClickAway={handle_click_away}>
+    <div
+      {...click_away_props}
+      ref={container_ref}
+      style={anchor_style || undefined}
+      className={get_string_from_object({
+        'table-expanding-control-container': true,
+        'table-row-axes-controls': true,
+        '-open': row_axes_controls_open,
+        '-closing': closing
+      })}
+      tabIndex={0}>
       <div
-        ref={container_ref}
-        style={anchor_style || undefined}
-        className={get_string_from_object({
-          'table-expanding-control-container': true,
-          'table-row-axes-controls': true,
-          '-open': row_axes_controls_open,
-          '-closing': closing
-        })}
-        tabIndex={0}>
-        <div
-          onClick={handle_menu_toggle}
-          className='table-expanding-control-button'>
-          <CallSplitIcon />
-          {row_axes_label}
-        </div>
-        {row_axes_controls_open && is_local_table_state_changed && (
-          <div className='table-control-container-state-buttons'>
-            <div
-              className='controls-button controls-discard'
-              onClick={handle_discard}>
-              Discard
-            </div>
-            <div
-              className='controls-button controls-apply'
-              onClick={handle_apply}>
-              Apply
-            </div>
-          </div>
-        )}
-        {row_axes_controls_open &&
-          (supported_row_axes.length ? (
-            <div className='table-expanding-control-input-container'>
-              <Autocomplete
-                multiple
-                options={supported_row_axes}
-                disableCloseOnSelect
-                value={local_table_state.row_axes}
-                openOnFocus
-                getOptionLabel={(row_axis) =>
-                  get_row_axis_label({ row_axis, all_columns })
-                }
-                getOptionDisabled={(option) =>
-                  Boolean(row_axis_conflicts[option]) &&
-                  !(local_table_state.row_axes || []).includes(option)
-                }
-                onChange={(event, new_value) => {
-                  set_local_table_state((prev_table_state) => ({
-                    ...prev_table_state,
-                    row_axes: new_value
-                  }))
-                }}
-                renderOption={(props, option, { selected }) => {
-                  // eslint-disable-next-line react/prop-types
-                  const { key, ...optionProps } = props
-                  return (
-                    <li key={key} {...optionProps}>
-                      <Checkbox
-                        icon={icon}
-                        checkedIcon={checkedIcon}
-                        style={{ marginRight: 8 }}
-                        checked={selected}
-                      />
-                      {option}
-                    </li>
-                  )
-                }}
-                renderInput={(params) => (
-                  <TextField
-                    {...params}
-                    label={row_axes_label}
-                    inputRef={filter_input_ref}
-                  />
-                )}
-              />
-              {active_row_axis_conflicts.map((axis) => (
-                <Alert
-                  key={axis}
-                  severity='warning'
-                  className='table-row-axes-controls-conflict'>
-                  <div>
-                    {`These columns cannot share the ${axis} split, because its rows are keyed on a value and they do not measure the same thing:`}
-                  </div>
-                  <ul>
-                    {row_axis_conflicts[axis].groups.map((group) => (
-                      <li key={group.domain}>
-                        {`${group.column_ids
-                          .map(column_title_of)
-                          .join(', ')} — ${group.domain}`}
-                      </li>
-                    ))}
-                  </ul>
-                  <div>
-                    Remove the columns on one side, or put each group in its own
-                    view.
-                  </div>
-                </Alert>
-              ))}
-            </div>
-          ) : (
-            <div className='table-row-axes-controls-no-row-axes'>
-              <Alert severity='info'>{no_row_axes_available_label}</Alert>
-            </div>
-          ))}
+        onClick={handle_menu_toggle}
+        className='table-expanding-control-button'>
+        <Icon name='call-split' />
+        {row_axes_label}
       </div>
-    </ClickAwayListener>
+      {row_axes_controls_open && is_local_table_state_changed && (
+        <div className='table-control-container-state-buttons'>
+          <div
+            className='controls-button controls-discard'
+            onClick={handle_discard}>
+            Discard
+          </div>
+          <div
+            className='controls-button controls-apply'
+            onClick={handle_apply}>
+            Apply
+          </div>
+        </div>
+      )}
+      {row_axes_controls_open &&
+        (supported_row_axes.length ? (
+          <div
+            className='table-expanding-control-input-container'
+            ref={input_container_ref}>
+            <Combobox
+              multiple
+              label={row_axes_label}
+              options={supported_row_axes}
+              keep_open_on_select
+              value={local_table_state.row_axes || []}
+              open_on_focus
+              get_option_label={(row_axis) =>
+                get_row_axis_label({ row_axis, all_columns })
+              }
+              get_option_disabled={(option) =>
+                Boolean(row_axis_conflicts[option]) &&
+                !(local_table_state.row_axes || []).includes(option)
+              }
+              onChange={(event, new_value) => {
+                set_local_table_state((prev_table_state) => ({
+                  ...prev_table_state,
+                  row_axes: new_value
+                }))
+              }}
+              render_option={(option, { selected }) => (
+                <>
+                  <Checkbox
+                    className='table-row-axes-controls-option-checkbox'
+                    tabIndex={-1}
+                    checked={selected}
+                  />
+                  {option}
+                </>
+              )}
+            />
+            {active_row_axis_conflicts.map((axis) => (
+              <Alert
+                key={axis}
+                severity='warning'
+                className='table-row-axes-controls-conflict'>
+                <div>
+                  {`These columns cannot share the ${axis} split, because its rows are keyed on a value and they do not measure the same thing:`}
+                </div>
+                <ul>
+                  {row_axis_conflicts[axis].groups.map((group) => (
+                    <li key={group.domain}>
+                      {`${group.column_ids
+                        .map(column_title_of)
+                        .join(', ')} — ${group.domain}`}
+                    </li>
+                  ))}
+                </ul>
+                <div>
+                  Remove the columns on one side, or put each group in its own
+                  view.
+                </div>
+              </Alert>
+            ))}
+          </div>
+        ) : (
+          <div className='table-row-axes-controls-no-row-axes'>
+            <Alert severity='info'>{no_row_axes_available_label}</Alert>
+          </div>
+        ))}
+    </div>
   )
 }
 

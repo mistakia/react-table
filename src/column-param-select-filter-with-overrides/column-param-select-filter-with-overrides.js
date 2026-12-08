@@ -1,9 +1,8 @@
 import React, { useMemo, useState, useCallback, useRef } from 'react'
 import PropTypes from 'prop-types'
-import Popper from '@mui/material/Popper'
-import { ClickAwayListener } from '@mui/base/ClickAwayListener'
-import Checkbox from '@mui/material/Checkbox'
 
+import Checkbox from '../primitives/checkbox/index.js'
+import Popper from '../primitives/popper/index.js'
 import ColumnParamOverrideSection from '#src/column-param-override-section'
 import { get_string_from_object } from '#src/utils'
 
@@ -48,9 +47,12 @@ export default function ColumnParamSelectFilterWithOverrides({
     return match?.label || values[0]?.label || ''
   }, [values, effective_value])
 
-  // Click-away handler that ignores clicks inside nested Poppers
-  const handle_click_away = useCallback((event) => {
-    if (event.target.closest('.table-popper')) return
+  // Closes on a click away, except one inside any table popper: a nested
+  // param editor's popper is a separate portal. Escape (a keydown) always
+  // closes.
+  const handle_close = useCallback((event) => {
+    if (event?.type !== 'keydown' && event?.target?.closest?.('.table-popper'))
+      return
     set_visible(false)
   }, [])
 
@@ -92,36 +94,35 @@ export default function ColumnParamSelectFilterWithOverrides({
   })
 
   return (
-    <ClickAwayListener onClickAway={handle_click_away}>
-      <div>
-        <div
-          className='table-filter-item'
-          onClick={() => set_visible(!visible)}
-          ref={button_ref}>
-          <div className='table-filter-item-label'>{label}</div>
-          <div className='table-filter-item-selection'>{selected_label}</div>
-        </div>
-        <Popper
-          open={visible}
-          anchorEl={button_ref.current}
-          placement='bottom-start'
-          className='table-filter-item-dropdown table-popper'>
-          <div className={panel_class_name}>
-            <div className='select-options-section'>{select_items}</div>
-            <ColumnParamOverrideSection
-              param_override_config={param_override_config}
-              effective_value={effective_value}
-              column={column}
-              column_index={column_index}
-              set_local_table_state={set_local_table_state}
-              row_axes={row_axes}
-              row_grain={row_grain}
-              render_param_item={render_param_item}
-            />
-          </div>
-        </Popper>
+    <div>
+      <div
+        className='table-filter-item'
+        onClick={() => set_visible(!visible)}
+        ref={button_ref}>
+        <div className='table-filter-item-label'>{label}</div>
+        <div className='table-filter-item-selection'>{selected_label}</div>
       </div>
-    </ClickAwayListener>
+      <Popper
+        open={visible}
+        anchor_el={button_ref.current}
+        on_close={handle_close}
+        placement='bottom-start'
+        className='table-filter-item-dropdown table-popper'>
+        <div className={panel_class_name}>
+          <div className='select-options-section'>{select_items}</div>
+          <ColumnParamOverrideSection
+            param_override_config={param_override_config}
+            effective_value={effective_value}
+            column={column}
+            column_index={column_index}
+            set_local_table_state={set_local_table_state}
+            row_axes={row_axes}
+            row_grain={row_grain}
+            render_param_item={render_param_item}
+          />
+        </div>
+      </Popper>
+    </div>
   )
 }
 

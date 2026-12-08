@@ -1,8 +1,8 @@
 import React, { useMemo, useState, useCallback } from 'react'
 import PropTypes from 'prop-types'
-import Switch from '@mui/material/Switch'
-import TextField from '@mui/material/TextField'
 
+import Switch from '../primitives/switch/index.js'
+import TextField from '../primitives/text-field/index.js'
 import { fuzzy_match, group_parameters } from '#src/utils'
 
 import './column-param-override-section.styl'
@@ -174,6 +174,7 @@ export default function ColumnParamOverrideSection({
         )}
         <Switch
           size='small'
+          aria-label={override_label}
           checked={is_toggle_on}
           onChange={handle_toggle_change}
           disabled={is_toggle_disabled}
@@ -183,9 +184,7 @@ export default function ColumnParamOverrideSection({
         <div className='override-params-body'>
           <div className='override-params-search'>
             <TextField
-              variant='outlined'
-              margin='none'
-              fullWidth
+              full_width
               label='Search parameters'
               size='small'
               autoComplete='off'

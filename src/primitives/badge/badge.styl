@@ -1,0 +1,32 @@
+@import '../../styles/tokens'
+
+.rt-badge
+  position relative
+  display inline-flex
+  flex none
+  vertical-align middle
+
+.rt-badge__content
+  display inline-flex
+  align-items center
+  justify-content center
+  box-sizing border-box
+  min-width 16px
+  height 16px
+  padding 0 $rt_space_xs
+  border-radius 8px
+  background-color $rt_text
+  color $rt_bg
+  font-size $rt_font_size_micro
+  font-weight $rt_font_weight_label
+  line-height 1
+  white-space nowrap
+  pointer-events none
+
+// Over a child, the count straddles its top-right corner.
+.rt-badge:not(.rt-badge--standalone) .rt-badge__content
+  position absolute
+  top 0
+  right 0
+  transform translate(50%, -50%)
+  z-index 1

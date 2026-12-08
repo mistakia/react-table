@@ -83,7 +83,7 @@ $breakpoint_mobile = 768px
 
 // The selected view's tags, in a popover off the card's tag action so they are
 // reachable whether or not the panel is open.
-.current-view-tags.MuiPaper-root
+.rt-popper.current-view-tags
   display flex
   flex-wrap wrap
   align-items center
@@ -650,7 +650,7 @@ $breakpoint_mobile = 768px
   width 100%
   padding 8px
 
-  .MuiTextField-root
+  .rt-text-field
     flex 1
     min-width 0
 
@@ -825,22 +825,21 @@ $breakpoint_mobile = 768px
   align-items center
   gap 2px
 
-  .MuiIconButton-root
+  .rt-icon-button
     width 28px
     height 28px
     padding 0
     border-radius $rt_radius_sm
+    font-size 18px
     color $rt_text_muted
     transition opacity 120ms ease, color 120ms ease, background 120ms ease
 
-    .MuiSvgIcon-root
-      font-size 18px
-
     &:hover
+      border-color transparent
       background $rt_bg_hover_strong
       color $rt_text
 
-  .table-view-item-favorite.MuiIconButton-root
+  .table-view-item-favorite.rt-icon-button
     &:hover
       color $rt_caution
       background rt_fade($rt_caution, 10)
@@ -856,16 +855,16 @@ $breakpoint_mobile = 768px
   // Reveal-on-hover behavior: dim non-active buttons until row is hovered or
   // selected. Active favorite always stays visible so users can see what's
   // already favorited.
-  .table-view-item-favorite.MuiIconButton-root:not(.-active),
-  .table-view-item-more.MuiIconButton-root
+  .table-view-item-favorite.rt-icon-button:not(.-active),
+  .table-view-item-more.rt-icon-button
     opacity 0
 
-.table-view-item:hover .table-view-item-actions .MuiIconButton-root,
-.table-view-item.-selected .table-view-item-actions .MuiIconButton-root
+.table-view-item:hover .table-view-item-actions .rt-icon-button,
+.table-view-item.-selected .table-view-item-actions .rt-icon-button
   opacity 1
 
 @media (hover: none)
-  .table-view-item-actions .MuiIconButton-root
+  .table-view-item-actions .rt-icon-button
     opacity 1
 
 // ── Trigger summary: same layout whether collapsed or expanded ────────────────
@@ -969,23 +968,25 @@ $breakpoint_mobile = 768px
     margin 2px 2px
     background rt_fade($rt_shade, 10)
 
-  .cva-btn.MuiIconButton-root
+  .cva-btn.rt-icon-button
     width 24px
     height 24px
     padding 0
     border-radius 4px
+    font-size 16px
     color rt_fade($rt_shade, 62)
     transition background 120ms ease, color 120ms ease
 
-    .MuiSvgIcon-root
-      font-size 16px
-
     &:hover
+      border-color transparent
       background rt_fade($rt_shade, 7)
       color rt_fade($rt_shade, 92)
 
-    &.Mui-disabled
+    &:disabled
       color rt_fade($rt_shade, 22)
+
+      &:hover
+        background transparent
 
     &.-favorite.-active
       color $rt_caution
@@ -995,10 +996,10 @@ $breakpoint_mobile = 768px
         color $rt_caution_strong
 
     // Not when disabled: a Save that cannot save must not wear the accent.
-    &.-primary:not(.Mui-disabled)
+    &.-primary:not(:disabled)
       color $rt_selection
 
-      &:hover:not(.Mui-disabled)
+      &:hover:not(:disabled)
         background rt_fade($rt_selection, 14)
         color $rt_selection
 

@@ -18,11 +18,8 @@ export default base({
   plugins: [],
 
   externals: [
-    /@mui.*/,
     /^highcharts(\/.*)?$/,
     {
-      '@emotion/react': '@emotion/react',
-      '@emotion/styled': '@emotion/styled',
       react: 'react',
       'react-dom': 'react-dom',
       'prop-types': 'prop-types',

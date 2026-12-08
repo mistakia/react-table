@@ -1,8 +1,7 @@
 import React, { useContext, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
-import Popper from '@mui/material/Popper'
-import { ClickAwayListener } from '@mui/base/ClickAwayListener'
 
+import Popper from '../primitives/popper/index.js'
 import ParametersEditor from '#src/parameters-editor'
 import { resolve_column_params } from '#src/utils'
 import { TABLE_DATA_TYPES } from '#src/constants.mjs'
@@ -95,35 +94,35 @@ export default function FilterControlsSelectedColumnsParameters({
   if (total_params_count === 0) return null
 
   return (
-    <ClickAwayListener onClickAway={() => set_visible(false)}>
-      <div>
-        <div
-          className='action'
-          onClick={() => set_visible(!visible)}
-          ref={anchor_ref}>
-          Set {total_params_count} Parameters
-        </div>
-        <Popper
-          className='table-popper'
-          open={visible}
-          anchorEl={anchor_ref.current}>
-          <div className='selected-columns-parameters rt-popper-surface'>
-            <div className='selected-columns-parameters-header'>
-              <div>
-                Set parameters for {selected_where_indexes.length} selected
-                {selected_where_indexes.length === 1 ? ' filter' : ' filters'}
-              </div>
-            </div>
-            <ParametersEditor
-              records={records}
-              row_axes={local_table_state.row_axes}
-              row_grain={(local_table_state.row_grain || [])[0] || null}
-              show_sections
-            />
-          </div>
-        </Popper>
+    <div>
+      <div
+        className='action'
+        onClick={() => set_visible(!visible)}
+        ref={anchor_ref}>
+        Set {total_params_count} Parameters
       </div>
-    </ClickAwayListener>
+      <Popper
+        className='table-popper'
+        open={visible}
+        anchor_el={anchor_ref.current}
+        on_close={() => set_visible(false)}
+        placement='bottom'>
+        <div className='selected-columns-parameters rt-popper-surface'>
+          <div className='selected-columns-parameters-header'>
+            <div>
+              Set parameters for {selected_where_indexes.length} selected
+              {selected_where_indexes.length === 1 ? ' filter' : ' filters'}
+            </div>
+          </div>
+          <ParametersEditor
+            records={records}
+            row_axes={local_table_state.row_axes}
+            row_grain={(local_table_state.row_grain || [])[0] || null}
+            show_sections
+          />
+        </div>
+      </Popper>
+    </div>
   )
 }
 

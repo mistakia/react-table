@@ -1,0 +1,12 @@
+@import '../../styles/tokens'
+
+// A date reads as a column of digits, so they keep one width as it is edited.
+.rt-date-field .rt-text-field__input
+  min-width 128px
+  font-variant-numeric tabular-nums
+
+// The platform's calendar glyph takes the field's ink rather than its own
+// fixed black, which a dark host could not see.
+.rt-date-field .rt-text-field__input::-webkit-calendar-picker-indicator
+  opacity 0.6
+  cursor pointer

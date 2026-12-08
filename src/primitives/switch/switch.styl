@@ -1,0 +1,87 @@
+@import '../../styles/tokens'
+
+.rt-switch
+  display inline-flex
+  align-items center
+  gap $rt_space_sm
+  font-size $rt_font_size
+  color $rt_text
+  cursor pointer
+
+.rt-switch--label-top
+  flex-direction column-reverse
+  gap 2px
+
+.rt-switch__box
+  position relative
+  display inline-flex
+  flex none
+
+// The input lies transparent over the drawn track, so a click anywhere on the
+// switch lands on the real control.
+.rt-switch__input
+  position absolute
+  inset 0
+  z-index 1
+  width 100%
+  height 100%
+  margin 0
+  opacity 0
+  cursor pointer
+
+  &:disabled
+    cursor default
+
+.rt-switch__track
+  position relative
+  display block
+  border-radius 999px
+  background-color $rt_text_disabled
+  transition background-color $rt_transition
+
+.rt-switch__thumb
+  position absolute
+  top 2px
+  left 2px
+  border-radius 50%
+  background-color $rt_bg
+  transition transform $rt_transition
+
+.rt-switch--small
+  .rt-switch__track
+    width 28px
+    height 16px
+
+  .rt-switch__thumb
+    width 12px
+    height 12px
+
+  .rt-switch__input:checked + .rt-switch__track .rt-switch__thumb
+    transform translateX(12px)
+
+.rt-switch--medium
+  .rt-switch__track
+    width 36px
+    height 20px
+
+  .rt-switch__thumb
+    width 16px
+    height 16px
+
+  .rt-switch__input:checked + .rt-switch__track .rt-switch__thumb
+    transform translateX(16px)
+
+.rt-switch__input:checked + .rt-switch__track
+  background-color $rt_text
+
+.rt-switch__input:focus-visible + .rt-switch__track
+  outline 2px solid rt_fade($rt_text, 50)
+  outline-offset 2px
+
+.rt-switch__input:disabled + .rt-switch__track
+  opacity 0.5
+
+@media (prefers-reduced-motion: reduce)
+  .rt-switch__track
+  .rt-switch__thumb
+    transition none

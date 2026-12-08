@@ -1,10 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
-import Select from '@mui/material/Select'
-import MenuItem from '@mui/material/MenuItem'
-import Tooltip from '@mui/material/Tooltip'
-import Button from '@mui/material/Button'
 
+import Button from '../primitives/button/index.js'
+import Select from '../primitives/select/index.js'
+import Tooltip from '../primitives/tooltip/index.js'
 import FilterBase from '#src/filter-base'
 
 import './column-param-object-preset-filter.styl'
@@ -149,8 +148,7 @@ const ColumnParamObjectPresetFilter = ({
           <Tooltip
             key={preset.label}
             placement='top'
-            enterDelay={700}
-            enterNextDelay={300}
+            enter_delay={700}
             title={
               count !== null ? `${preset.label} (n=${count})` : preset.label
             }>
@@ -184,17 +182,19 @@ const ColumnParamObjectPresetFilter = ({
             <label>{spec.label}</label>
             <Select
               size='small'
+              aria-label={spec.label}
               value={value}
-              onChange={(event) =>
-                update_custom_key(spec.key, event.target.value)
-              }>
-              <MenuItem value={ANY_VALUE}>Any</MenuItem>
-              {select_options_by_key[spec.key].map((opt) => (
-                <MenuItem key={opt} value={String(opt)}>
-                  {opt}
-                </MenuItem>
-              ))}
-            </Select>
+              options={[
+                { value: ANY_VALUE, label: 'Any' },
+                ...select_options_by_key[spec.key].map((opt) => ({
+                  value: String(opt),
+                  label: opt
+                }))
+              ]}
+              on_change={(next_value) =>
+                update_custom_key(spec.key, next_value)
+              }
+            />
           </div>
         )
       })}

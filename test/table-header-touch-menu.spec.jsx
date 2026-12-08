@@ -88,15 +88,16 @@ const render_header = async () => {
     )
   })
 
-  // ClickAwayListener arms itself on a macrotask, so a touch dispatched before
-  // this resolves is ignored and the test would pass against the bug.
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 10))
-  })
-
   const cell = container.querySelector('.cell')
   await act(async () => {
     cell.dispatchEvent(new window.MouseEvent('click', { bubbles: true }))
+  })
+
+  // The popper's click-away arms itself on a macrotask after it opens, so a
+  // touch dispatched before this resolves is ignored and the test would pass
+  // against the bug.
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 10))
   })
 
   return { container, sort_calls }
@@ -108,11 +109,11 @@ const find_menu_button = (label) =>
   )
 
 describe('table-header - menu on touch', function () {
-  // A tap is touchend followed by click. The menu Popper portals to body, so
-  // if it sits outside the ClickAwayListener's wrapped node the away handler
-  // judges the tap "away" and unmounts the item on touchend — the click then
-  // has no connected target and the action never runs. Mobile Safari only:
-  // on desktop the away handler is a document click that runs after React's.
+  // A tap is touchend followed by click. The menu portals to body, so if the
+  // click-away judged the tap "away" it would unmount the item on touchend —
+  // the click then has no connected target and the action never runs. Mobile
+  // Safari only: on desktop the away handler is a document click that runs
+  // after React's.
   it('applies the sort when the item is tapped, not clicked', async function () {
     const { sort_calls } = await render_header()
 

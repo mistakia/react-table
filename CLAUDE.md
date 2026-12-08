@@ -16,7 +16,7 @@ The build uses Webpack 5 with Babel transpilation. Output is an ES module target
 
 ## Architecture
 
-This is a React table component library built on TanStack/react-table and Material-UI. It provides filtering, sorting, column controls, virtualization, and data export.
+This is a React table component library built on TanStack/react-table, with house primitives (`src/primitives/`) for every control. It provides filtering, sorting, column controls, virtualization, and data export.
 
 ### Entry Point
 
@@ -39,6 +39,7 @@ src/
     table-row-axes-controls/  # Row axis selection (e.g. year, week)
   filter-*/                 # Filter control variations
   column-controls-*/        # Column control variations
+  primitives/               # House controls (icon, button, text-field, checkbox, popper, tooltip, modal, combobox, ...) -- see STYLE.md Primitives
   utils/                    # Utility functions (16 files)
   validators/               # AJV JSON Schema validation with security
   styles/                   # Stylus stylesheets

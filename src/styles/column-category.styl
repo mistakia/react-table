@@ -3,13 +3,20 @@
 // Shared category tree styling — used by Available sections in both
 // table-filter-controls and table-column-controls panels.
 
+// A category row: the disclosure arrow, the header, then the count pushed to
+// the far edge.
 .column-category
+  display flex
+  align-items center
   padding-top $rt_space_xs
   padding-bottom $rt_space_xs
   padding-right $rt_space_lg
   border-radius $rt_radius
 
-  .MuiTypography-root
+  .column-category-header
+    flex 1 1 auto
+    min-width 0
+    margin 4px 0
     font-size $rt_font_size_md
     line-height 1.4
     color $rt_text

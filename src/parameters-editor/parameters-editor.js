@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types'
-import TextField from '@mui/material/TextField'
 
+import TextField from '../primitives/text-field/index.js'
 import {
   fuzzy_match,
   group_parameters,
@@ -129,15 +129,13 @@ export default function ParametersEditor({
     <div className={root_class}>
       <div className='rt-search-input'>
         <TextField
-          variant='outlined'
           size='small'
-          margin='none'
-          fullWidth
+          full_width
           label='Search parameters'
           autoComplete='off'
           value={search_text}
           onChange={(event) => set_search_text(event.target.value)}
-          inputRef={search_input_ref}
+          input_ref={search_input_ref}
         />
       </div>
       <div className='parameters-editor-body'>

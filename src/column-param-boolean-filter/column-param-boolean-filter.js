@@ -1,7 +1,7 @@
 import React from 'react'
 import PropTypes from 'prop-types'
-import Checkbox from '@mui/material/Checkbox'
 
+import Checkbox from '../primitives/checkbox/index.js'
 import FilterBase from '#src/filter-base'
 import { format_column_params } from '#src/utils/format-column-params.js'
 

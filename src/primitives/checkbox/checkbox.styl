@@ -1,0 +1,81 @@
+@import '../../styles/tokens'
+
+// The box's size is set here and nowhere in the paint, so a dense row sizes it
+// with one width and height on `.rt-checkbox`.
+.rt-checkbox
+  position relative
+  display inline-flex
+  flex none
+
+.rt-checkbox--small
+  width 14px
+  height 14px
+
+.rt-checkbox--medium
+  width 18px
+  height 18px
+
+// The input IS the box. Appearance is dropped so the box is drawn from tokens
+// rather than the platform's, which ignores the theme.
+.rt-checkbox__input
+  appearance none
+  -webkit-appearance none
+  display block
+  width 100%
+  height 100%
+  margin 0
+  box-sizing border-box
+  background-color $rt_bg
+  border 1px solid $rt_text_muted
+  border-radius 2px
+  cursor pointer
+  transition background-color $rt_transition, border-color $rt_transition
+
+  &:hover
+    border-color $rt_text
+
+  &:checked
+  &:indeterminate
+    background-color $rt_text
+    border-color $rt_text
+
+  &:focus-visible
+    outline 2px solid rt_fade($rt_text, 50)
+    outline-offset 1px
+
+  &:disabled
+    background-color $rt_bg_subtle
+    border-color $rt_text_disabled
+    cursor default
+
+  &:disabled:checked
+  &:disabled:indeterminate
+    background-color $rt_text_disabled
+    border-color $rt_text_disabled
+
+.rt-checkbox__tick
+.rt-checkbox__dash
+  position absolute
+  inset 0
+  width 100%
+  height 100%
+  fill none
+  stroke $rt_bg
+  stroke-width 2.5
+  stroke-linecap round
+  stroke-linejoin round
+  pointer-events none
+  visibility hidden
+
+// Indeterminate wins over checked, as it does in every platform's own box.
+.rt-checkbox__input:checked:not(:indeterminate) ~ .rt-checkbox__tick
+.rt-checkbox__input:indeterminate ~ .rt-checkbox__dash
+  visibility visible
+
+.rt-checkbox-label
+  display inline-flex
+  align-items center
+  gap $rt_space_sm
+  font-size $rt_font_size
+  color $rt_text
+  cursor pointer

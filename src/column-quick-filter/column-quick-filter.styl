@@ -12,11 +12,11 @@
   gap $rt_space_sm
   align-items center
 
-  .MuiTextField-root
+  .rt-text-field
     flex 1
     min-width 0
 
-  .MuiInputBase-root
+  .rt-text-field__input
     font-size 13px
 
 .column-quick-filter-null-checks
@@ -53,13 +53,6 @@
   user-select none
   color $rt_text
 
-  .MuiCheckbox-root
-    padding 0
-
-  .MuiSvgIcon-root
-    width 16px
-    height 16px
-
 // Capped so a column with a large option set scrolls its own list rather than
 // growing the header popper past the viewport.
 .column-quick-filter-value-list
@@ -77,6 +70,5 @@
 // The header popper is sized for a list of menu items. A filter panel needs
 // room for two side-by-side inputs, so a popper carrying one opts into a
 // wider track rather than every menu getting the extra width.
-.header-popper.base-Popper-root.table-popper.has-column-quick-filter
-.header-popper.MuiPopper-root.table-popper.has-column-quick-filter
+.rt-popper.header-popper.table-popper.has-column-quick-filter
   max-width 280px

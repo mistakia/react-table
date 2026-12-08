@@ -8,8 +8,8 @@
 
 import React, { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
-import TextField from '@mui/material/TextField'
 
+import TextField from '../primitives/text-field/index.js'
 import {
   parse_duration_minutes,
   format_duration_minutes
@@ -46,7 +46,6 @@ export default function DurationInput({
       placeholder={placeholder}
       className={className}
       size='small'
-      variant='outlined'
       value={draft}
       error={is_invalid}
       title='A whole number with m, h or d, such as 90m, 4h or 2d'

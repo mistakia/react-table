@@ -1,15 +1,10 @@
 import React, { useContext } from 'react'
 import PropTypes from 'prop-types'
-import { ClickAwayListener } from '@mui/base/ClickAwayListener'
-import { Popper } from '@mui/base/Popper'
-import IconButton from '@mui/material/IconButton'
-import Tooltip from '@mui/material/Tooltip'
-import DeleteIcon from '@mui/icons-material/Delete'
-import MoreHorizIcon from '@mui/icons-material/MoreHoriz'
-import ContentCopyIcon from '@mui/icons-material/ContentCopy'
-import EditIcon from '@mui/icons-material/Edit'
-import StarIcon from '@mui/icons-material/Star'
-import StarBorderIcon from '@mui/icons-material/StarBorder'
+
+import Popper from '../primitives/popper/index.js'
+import IconButton from '../primitives/icon-button/index.js'
+import Tooltip from '../primitives/tooltip/index.js'
+import Icon from '../primitives/icon/index.js'
 
 import { generate_view_id, get_string_from_object } from '#src/utils'
 import { use_confirm_click } from '#src/utils/use-confirm-click'
@@ -101,7 +96,7 @@ function ViewItem({
         <Tooltip
           title={has_no_username ? 'System view' : username_label}
           placement='top'
-          enterDelay={700}>
+          enter_delay={700}>
           <div
             className={get_string_from_object({
               'table-view-item-username': true,
@@ -165,9 +160,11 @@ function ViewItem({
           <Tooltip
             title={is_favorited ? 'Remove from favorites' : 'Add to favorites'}
             placement='top'
-            enterDelay={700}>
+            enter_delay={700}>
             <IconButton
-              size='small'
+              aria-label={
+                is_favorited ? 'Remove from favorites' : 'Add to favorites'
+              }
               className={get_string_from_object({
                 'table-view-item-favorite': true,
                 '-active': is_favorited
@@ -177,73 +174,69 @@ function ViewItem({
                 handle_favorite_click()
               }}>
               {is_favorited ? (
-                <StarIcon fontSize='small' />
+                <Icon name='star' />
               ) : (
-                <StarBorderIcon fontSize='small' />
+                <Icon name='star-border' />
               )}
             </IconButton>
           </Tooltip>
         )}
         {!disable_edit_view && (
-          <ClickAwayListener onClickAway={() => set_misc_menu_open(false)}>
-            <div>
-              <IconButton
-                ref={anchor_el}
-                size='small'
-                className='table-view-item-more'
-                aria-label='View actions'
-                onClick={(e) => {
-                  e.stopPropagation()
-                  set_misc_menu_open(!misc_menu_open)
-                }}>
-                <MoreHorizIcon fontSize='small' />
-              </IconButton>
-              <Popper
-                className='misc-menu table-popper'
-                open={misc_menu_open}
-                anchorEl={anchor_el.current}
-                placement='bottom-start'>
-                <div>
-                  {Boolean(view.is_editable) && (
-                    <>
-                      <div
-                        className='misc-menu-item'
-                        onClick={handle_edit_click}>
-                        <div className='misc-menu-item-icon'>
-                          <EditIcon size='small' />
-                        </div>
-                        <div className='misc-menu-item-text'>Edit</div>
+          <div>
+            <IconButton
+              ref={anchor_el}
+              className='table-view-item-more'
+              aria-label='View actions'
+              onClick={(e) => {
+                e.stopPropagation()
+                set_misc_menu_open(!misc_menu_open)
+              }}>
+              <Icon name='more-horiz' />
+            </IconButton>
+            <Popper
+              className='misc-menu'
+              open={misc_menu_open}
+              anchor_el={anchor_el.current}
+              on_close={() => set_misc_menu_open(false)}
+              placement='bottom-start'>
+              <div>
+                {Boolean(view.is_editable) && (
+                  <>
+                    <div className='misc-menu-item' onClick={handle_edit_click}>
+                      <div className='misc-menu-item-icon'>
+                        <Icon name='edit' small />
                       </div>
-                      <div
-                        className={get_string_from_object({
-                          'misc-menu-item': true,
-                          '-destructive': true,
-                          '-confirming': is_remove_confirming
-                        })}
-                        onClick={handle_remove_click}>
-                        <div className='misc-menu-item-icon'>
-                          <DeleteIcon size='small' />
-                        </div>
-                        <div className='misc-menu-item-text'>
-                          {is_remove_confirming
-                            ? 'Click again to confirm'
-                            : 'Remove'}
-                        </div>
-                      </div>
-                    </>
-                  )}
-                  <div
-                    className='misc-menu-item'
-                    onClick={handle_duplicate_click}>
-                    <div className='misc-menu-item-icon'>
-                      <ContentCopyIcon size='small' />
+                      <div className='misc-menu-item-text'>Edit</div>
                     </div>
-                    <div className='misc-menu-item-text'>Duplicate</div>
+                    <div
+                      className={get_string_from_object({
+                        'misc-menu-item': true,
+                        '-destructive': true,
+                        '-confirming': is_remove_confirming
+                      })}
+                      onClick={handle_remove_click}>
+                      <div className='misc-menu-item-icon'>
+                        <Icon name='delete' small />
+                      </div>
+                      <div className='misc-menu-item-text'>
+                        {is_remove_confirming
+                          ? 'Click again to confirm'
+                          : 'Remove'}
+                      </div>
+                    </div>
+                  </>
+                )}
+                <div
+                  className='misc-menu-item'
+                  onClick={handle_duplicate_click}>
+                  <div className='misc-menu-item-icon'>
+                    <Icon name='content-copy' small />
                   </div>
+                  <div className='misc-menu-item-text'>Duplicate</div>
                 </div>
-              </Popper>
-            </div>
-          </ClickAwayListener>
+              </div>
+            </Popper>
+          </div>
         )}
       </div>
     </div>

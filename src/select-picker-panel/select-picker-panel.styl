@@ -274,6 +274,12 @@
   color $rt_text
   transition border-color $rt_transition, background $rt_transition
 
+  // The tick scales with the indicator's font size, as MUI's inherit-sized
+  // icon did.
+  .rt-spp-indicator-mark
+    width 1em
+    height 1em
+
   &.-radio
     border-radius 50%
 

@@ -7,13 +7,6 @@ import {
 } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import PropTypes from 'prop-types'
-// import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward'
-// import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward'
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
-import LinearProgress from '@mui/material/LinearProgress'
-import Tooltip from '@mui/material/Tooltip'
-// import IconButton from '@mui/material/IconButton'
-// import CloseIcon from '@mui/icons-material/Close'
 
 import TableCell from '#src/table-cell'
 import TableHeader from '#src/table-header'
@@ -54,8 +47,11 @@ import { table_context } from '#src/table-context'
 import { ADD_COLUMN_ACTION_WIDTH, COLUMN_INDEX_WIDTH } from '#src/constants.mjs'
 import ScatterPlotOverlay from '#src/scatter-plot-overlay/scatter-plot-overlay'
 import BarChartOverlay from '#src/bar-chart-overlay/bar-chart-overlay'
+import Icon from '../primitives/icon/index.js'
+import ProgressBar from '../primitives/progress-bar/index.js'
+import Tooltip from '../primitives/tooltip/index.js'
 
-import '../styles/mui-unstyled-popper.styl'
+import '../styles/table-popper.styl'
 import '../styles/table-expanding-control-container.styl'
 import '../styles/table-control-column-item.styl'
 import '../styles/button.styl'
@@ -795,52 +791,6 @@ export default function Table({
     return false
   }, [table])
 
-  // const state_items = useMemo(() => {
-  //   const items = []
-  //   const table_sort = table_state.sort || []
-  //   if (table_sort.length) {
-  //     for (const sort of table_sort) {
-  //       // get label from column
-  //       items.push(
-  //         <div key={sort.id} className='table-state-item'>
-  //           <div className='table-state-item-content'>
-  //             {sort.desc ? <ArrowDownwardIcon /> : <ArrowUpwardIcon />}
-  //             <span>{sort.id}</span>
-  //           </div>
-  //         </div>
-  //       )
-  //     }
-  //   }
-
-  //   const where_params = table_state.where || []
-  //   if (where_params.length) {
-  //     where_params.forEach((where, index) => {
-  //       const { column_id, column_name, operator, value } = where
-
-  //       items.push(
-  //         <div key={index} className='table-state-item'>
-  //           <div className='table-state-item-content'>
-  //             <span>{`${column_id || column_name} ${operator} ${value}`}</span>
-  //             <IconButton
-  //               size='small'
-  //               onClick={() => {
-  //                 const new_where_params = [...where_params]
-  //                 new_where_params.splice(index, 1)
-  //                 on_table_state_change({
-  //                   ...table_state,
-  //                   where: new_where_params
-  //                 })
-  //               }}>
-  //               <CloseIcon />
-  //             </IconButton>
-  //           </div>
-  //         </div>
-  //       )
-  //     })
-  //   }
-  //   return items
-  // }, [table_state, on_table_state_change])
-
   const view_quick_filters = useMemo(() => {
     const filters = []
     for (const view_filter of selected_view.view_filters || []) {
@@ -1222,8 +1172,7 @@ export default function Table({
                         <Tooltip
                           title='Duplicate this view to save your changes'
                           placement='top'
-                          enterDelay={700}
-                          enterNextDelay={300}>
+                          enter_delay={700}>
                           <span>
                             <div className='table-top-lead-button save -disabled'>
                               Save
@@ -1251,7 +1200,6 @@ export default function Table({
               </div>
             </div>
           )}
-          {/* <div className='table-state-container'>{state_items}</div> */}
           <TableMetadata created_at={metadata?.created_at} />
         </div>
         {controls_extension && (
@@ -1270,7 +1218,7 @@ export default function Table({
                 }
                 className='filters-expand-button'>
                 {is_quick_filters_expanded ? 'Hide' : 'Quick Filters'}
-                <KeyboardArrowDownIcon />
+                <Icon name='keyboard-arrow-down' />
               </div>
               {is_quick_filters_expanded && (
                 <div className='quick-filter-items'>{view_quick_filters}</div>
@@ -1284,7 +1232,7 @@ export default function Table({
           )}
           {(effective_is_fetching_more || is_loading) && (
             <div className='table-loading-container'>
-              <LinearProgress />
+              <ProgressBar label='Loading rows' />
             </div>
           )}
         </div>
