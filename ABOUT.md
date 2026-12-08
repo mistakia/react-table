@@ -38,8 +38,7 @@ observations:
     and font-size (measured 0px in league); add the tokens import.
   - >-
     [fix] 2026-09-04 Table mounts in a spec now — test/helpers/stub-uninstalled-peers.js stubs the
-    uninstalled @mui/x-date-pickers and highcharts peers. Not for a spec that exercises either
-    surface.
+    uninstalled highcharts peers. Not for a spec that exercises the chart.
   - >-
     [gotcha] 2026-09-10 The table state has TWO schema copies under one $id and they drift: the
     published schema/state/table-state.json that consumers read, and the SCHEMAS['table-state']
@@ -89,12 +88,12 @@ relations:
   - follows [[user:guideline/directory-markdown-standards.md]]
 tags:
   - user:tag/base-project.md
-updated_at: '2026-09-25T04:23:07.134Z'
+updated_at: '2026-12-08T21:05:35.987Z'
 ---
 
 ## Purpose
 
-Reusable React table component library: filtering, sorting, column controls, virtualization, row axes, CSV/markdown export. Built on TanStack/react-table and Material-UI. Used by xo.football data views and other Base projects.
+Reusable React table component library: filtering, sorting, column controls, virtualization, row axes, CSV/markdown export. Built on TanStack/react-table, with its own house primitives for every control. Used by xo.football data views and other Base projects.
 
 For public overview and install, see [[README.md]]. For agent-facing architecture, validators, and conventions, see [[CLAUDE.md]].
 
