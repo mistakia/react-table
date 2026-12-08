@@ -1,14 +1,9 @@
 import React from 'react'
 import PropTypes from 'prop-types'
-import ListItem from '@mui/material/ListItem'
-import ListItemText from '@mui/material/ListItemText'
-import List from '@mui/material/List'
-import Collapse from '@mui/material/Collapse'
-import Badge from '@mui/material/Badge'
-import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight'
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
 
 import { use_count_children } from '../utils'
+import Badge from '../primitives/badge/index.js'
+import Icon from '../primitives/icon/index.js'
 
 export const CategoryTree = ({
   category,
@@ -24,16 +19,19 @@ export const CategoryTree = ({
   const total_children_count = count_children(category.columns || [])
   return (
     <div>
-      <ListItem
-        disablePadding
+      <div
         onClick={() => toggle_category(category_path)}
         className={`column-category column-category-depth-${depth}`}>
-        {is_open ? <KeyboardArrowDownIcon /> : <KeyboardArrowRightIcon />}
-        <ListItemText primary={category.header} />
-        <Badge badgeContent={total_children_count} color='primary' />
-      </ListItem>
-      <Collapse in={is_open} timeout='auto' unmountOnExit>
-        <List component='div' disablePadding>
+        {is_open ? (
+          <Icon name='keyboard-arrow-down' />
+        ) : (
+          <Icon name='keyboard-arrow-right' />
+        )}
+        <div className='column-category-header'>{category.header}</div>
+        <Badge badge_content={total_children_count} />
+      </div>
+      {is_open && (
+        <div>
           {category.columns &&
             category.columns.map((sub) =>
               sub.columns ? (
@@ -50,8 +48,8 @@ export const CategoryTree = ({
                 render_leaf(sub, depth + 1)
               )
             )}
-        </List>
-      </Collapse>
+        </div>
+      )}
     </div>
   )
 }

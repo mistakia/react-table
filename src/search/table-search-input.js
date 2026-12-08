@@ -1,11 +1,10 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import PropTypes from 'prop-types'
-import ClearIcon from '@mui/icons-material/Clear'
-import SearchIcon from '@mui/icons-material/Search'
-import ClickAwayListener from '@mui/material/ClickAwayListener'
 
 import { get_string_from_object } from '#src/utils'
 import { get_search_adapter } from '#src/search/registry.js'
+import Icon from '../primitives/icon/index.js'
+import { useClickAway } from '../primitives/popper/index.js'
 
 import './table-search-input.styl'
 
@@ -157,6 +156,11 @@ const TableSearchInput = ({
     }
   }
 
+  const click_away_props = useClickAway({
+    active: is_open,
+    on_click_away: () => set_is_open(false)
+  })
+
   const disabled = Boolean(!adapter || validation_error)
   if (disabled && !adapter && view_search_config) {
     console.warn(
@@ -165,34 +169,33 @@ const TableSearchInput = ({
   }
 
   return (
-    <ClickAwayListener onClickAway={() => set_is_open(false)}>
-      <div
-        className={get_string_from_object({
-          'table-search': true,
-          '-open': is_open || Boolean(text_value),
-          '-disabled': disabled
-        })}
-        title={validation_error || undefined}>
-        <div className='table-search-icon'>
-          <SearchIcon onClick={handle_icon_click} />
-        </div>
-        <input
-          ref={input_ref}
-          className='table-search-input'
-          type='text'
-          placeholder='Search'
-          value={text_value}
-          onChange={handle_change}
-          onKeyDown={handle_key_down}
-          disabled={disabled}
-        />
-        {text_value && (
-          <div className='table-search-clear' onClick={handle_clear}>
-            <ClearIcon />
-          </div>
-        )}
+    <div
+      {...click_away_props}
+      className={get_string_from_object({
+        'table-search': true,
+        '-open': is_open || Boolean(text_value),
+        '-disabled': disabled
+      })}
+      title={validation_error || undefined}>
+      <div className='table-search-icon' onClick={handle_icon_click}>
+        <Icon name='search' />
       </div>
-    </ClickAwayListener>
+      <input
+        ref={input_ref}
+        className='table-search-input'
+        type='text'
+        placeholder='Search'
+        value={text_value}
+        onChange={handle_change}
+        onKeyDown={handle_key_down}
+        disabled={disabled}
+      />
+      {text_value && (
+        <div className='table-search-clear' onClick={handle_clear}>
+          <Icon name='clear' />
+        </div>
+      )}
+    </div>
   )
 }
 
