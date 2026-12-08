@@ -1,0 +1,63 @@
+@import '../../styles/tokens'
+
+.rt-alert
+  display flex
+  align-items flex-start
+  gap $rt_space
+  padding $rt_space_sm $rt_space
+  border 1px solid transparent
+  border-radius $rt_radius_sm
+  font-size $rt_font_size
+  line-height 1.5
+  color $rt_text
+
+// Each wash is derived from its severity token so a dark host's override
+// carries through: rt_soften() mixes toward --rt-bg, rt_fade() toward
+// transparent.
+.rt-alert--info
+  background-color $rt_info_bg
+  border-color $rt_info_border
+
+.rt-alert--success
+  background-color rt_soften($rt_success, 88)
+  border-color rt_fade($rt_success, 35)
+
+.rt-alert--warning
+  background-color rt_soften($rt_caution, 86)
+  border-color rt_fade($rt_caution, 45)
+
+.rt-alert--error
+  background-color $rt_destructive_subtle
+  border-color rt_fade($rt_destructive, 35)
+
+.rt-alert__message
+  flex 1
+  min-width 0
+
+.rt-alert__title
+  margin-bottom $rt_space_xs
+  font-weight $rt_font_weight_label
+
+.rt-alert__action
+  flex none
+  display flex
+  align-items center
+  margin -4px -6px -4px 0
+
+// A solid severity fill carrying --rt-on-fill type. Info takes its ink token
+// rather than its wash, which on-fill type cannot be read on.
+.rt-alert--filled
+  border-color transparent
+  color $rt_on_fill
+
+  &.rt-alert--info
+    background-color $rt_info_text
+
+  &.rt-alert--success
+    background-color $rt_success
+
+  &.rt-alert--warning
+    background-color $rt_caution
+
+  &.rt-alert--error
+    background-color $rt_destructive

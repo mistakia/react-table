@@ -1,0 +1,98 @@
+@import '../../styles/tokens'
+
+$rt_range_thumb = 14px
+$rt_range_rail = 4px
+
+// Rail, track and inputs share one box. The inputs are transparent and stacked
+// over the rail; only their thumbs take the pointer, so either thumb can be
+// grabbed through the other input.
+.rt-range-slider
+  position relative
+  height $rt_range_thumb + 6px
+  box-sizing border-box
+  margin 0 ($rt_range_thumb / 2)
+  width 'calc(100% - %s)' % $rt_range_thumb
+
+.rt-range-slider__rail
+.rt-range-slider__track
+  position absolute
+  top 50%
+  height $rt_range_rail
+  margin-top -($rt_range_rail / 2)
+  border-radius ($rt_range_rail / 2)
+
+.rt-range-slider__rail
+  left 0
+  right 0
+  background-color $rt_border
+
+.rt-range-slider__track
+  background-color $rt_text
+
+.rt-range-slider__input
+  position absolute
+  top 0
+  left -($rt_range_thumb / 2)
+  z-index 1
+  width 'calc(100% + %s)' % $rt_range_thumb
+  height 100%
+  margin 0
+  padding 0
+  appearance none
+  -webkit-appearance none
+  background transparent
+  pointer-events none
+  outline none
+
+  &::-webkit-slider-runnable-track
+    height 100%
+    background transparent
+
+  &::-moz-range-track
+    background transparent
+
+  &::-webkit-slider-thumb
+    -webkit-appearance none
+    appearance none
+    width $rt_range_thumb
+    height $rt_range_thumb
+    margin-top 3px
+    border 2px solid $rt_bg
+    border-radius 50%
+    box-sizing border-box
+    background-color $rt_text
+    box-shadow 0 0 0 1px $rt_border
+    pointer-events auto
+    cursor pointer
+
+  &::-moz-range-thumb
+    width $rt_range_thumb
+    height $rt_range_thumb
+    border 2px solid $rt_bg
+    border-radius 50%
+    box-sizing border-box
+    background-color $rt_text
+    box-shadow 0 0 0 1px $rt_border
+    pointer-events auto
+    cursor pointer
+
+  &:focus-visible::-webkit-slider-thumb
+    box-shadow 0 0 0 3px rt_fade($rt_text, 30)
+
+  &:focus-visible::-moz-range-thumb
+    box-shadow 0 0 0 3px rt_fade($rt_text, 30)
+
+.rt-range-slider__input--raised
+  z-index 2
+
+.rt-range-slider--disabled
+  .rt-range-slider__track
+    background-color $rt_text_disabled
+
+  .rt-range-slider__input::-webkit-slider-thumb
+    background-color $rt_text_disabled
+    cursor default
+
+  .rt-range-slider__input::-moz-range-thumb
+    background-color $rt_text_disabled
+    cursor default
