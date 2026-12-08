@@ -1,0 +1,82 @@
+@import '../../styles/tokens.styl'
+
+// The surface is the lib's floating frame: the table's own ground on a 1px
+// subtle rule, rounded at --rt-radius, lifted by the host's frame shadow. A
+// popper is not over a scrim, so unlike the modal it has nothing else to
+// separate it from the page it covers, and the shadow is what does that.
+//
+// var(--rt-z-popper), never the Stylus mirror: the top rung, above the view
+// modal that may have opened it, and relocatable by a host's --rt-z-base.
+
+.rt-popper
+  position fixed
+  z-index var(--rt-z-popper)
+  overflow-y auto
+  box-sizing border-box
+  background $rt_bg
+  border 1px solid $rt_border_subtle
+  border-radius $rt_radius
+  box-shadow $rt_frame_shadow
+  color $rt_text
+  font-size $rt_font_size
+
+// Fitted to the room the viewport leaves on its side of the opener. A caller
+// caps it further with `max-height min(<cap>, var(--rt-popper-fit-height))`.
+.rt-popper--fit
+  max-height var(--rt-popper-fit-height, none)
+
+// The opener has scrolled out of the viewport: kept mounted, not painted.
+.rt-popper--detached
+  visibility hidden
+  pointer-events none
+
+// The modal scrim: transparent, at the popper's own layer and before it in the
+// document, so it sits under the surface and over everything else.
+.rt-popper__scrim
+  position fixed
+  top 0
+  right 0
+  bottom 0
+  left 0
+  z-index var(--rt-z-popper)
+
+// A MENU ITEM. Dense — the menus here are action lists over a table, not a
+// navigation — and keyboard focus paints exactly as hover does, because the
+// arrows move focus rather than a separate highlight. Selected is weight, not
+// colour: the lib ships no chromatic accent (STYLE.md § Stance).
+
+.rt-popper__menu
+  list-style none
+  margin 0
+  padding $rt_space_xs 0
+  outline none
+
+.rt-popper__menu-item
+  display flex
+  align-items center
+  min-height 32px
+  padding 6px $rt_space_lg
+  box-sizing border-box
+  font-size $rt_font_size
+  line-height 20px
+  color $rt_text
+  white-space nowrap
+  cursor pointer
+  outline none
+  user-select none
+  transition background-color $rt_transition
+
+  &:hover
+  &:focus-visible
+    background $rt_bg_hover
+
+  &.rt-popper__menu-item--selected
+    background $rt_bg_selected
+    font-weight $rt_font_weight_label
+
+  &[aria-disabled='true']
+    color $rt_text_disabled
+    cursor default
+
+    &:hover
+      background transparent

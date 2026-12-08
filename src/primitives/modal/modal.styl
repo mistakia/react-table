@@ -1,0 +1,45 @@
+@import '../../styles/tokens.styl'
+
+// STYLE.md § Modals: the scrim is --rt-bg-overlay, the panel the lib's ground
+// at --rt-radius-lg with the overlay shadow. The panel is a frame only — no
+// padding, no header — because each caller draws its own header and footer,
+// separated by --rt-border-subtle per the same section.
+//
+// var(--rt-z-modal), never the Stylus mirror, so a host's --rt-z-base moves it;
+// a popper opened from inside sits one rung above at --rt-z-popper.
+
+.rt-modal
+  position fixed
+  top 0
+  right 0
+  bottom 0
+  left 0
+  z-index var(--rt-z-modal)
+  display flex
+  align-items center
+  justify-content center
+  padding $rt_space_xl
+  box-sizing border-box
+
+.rt-modal__scrim
+  position absolute
+  top 0
+  right 0
+  bottom 0
+  left 0
+  background $rt_bg_overlay
+
+.rt-modal__panel
+  position relative
+  display flex
+  flex-direction column
+  max-width 100%
+  max-height 100%
+  overflow auto
+  box-sizing border-box
+  background $rt_bg
+  color $rt_text
+  font-size $rt_font_size_md
+  border-radius $rt_radius_lg
+  box-shadow $rt_shadow_overlay
+  outline none
