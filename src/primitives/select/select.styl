@@ -1,0 +1,82 @@
+@import '../../styles/tokens'
+
+.rt-select
+  display inline-flex
+  flex-direction column
+  gap $rt_space_xs
+  min-width 0
+  vertical-align top
+
+.rt-select--full-width
+  display flex
+  width 100%
+
+.rt-select__label
+  font-size $rt_font_size_micro
+  font-weight $rt_font_weight_label
+  line-height 1.3
+  color $rt_text_muted
+
+// A native select at control size. The chevron is two gradients rather than an
+// SVG data URI, because a data URI's stroke is a literal and paints the same in
+// both themes, while a gradient takes a token. Native rendering is dropped so
+// the box matches the text field beside it.
+//
+// background-position and background-size are separate declarations because
+// stylus reads the shorthand's slash as division once either side is an
+// expression.
+.rt-select__select
+  appearance none
+  -webkit-appearance none
+  -moz-appearance none
+  min-width 120px
+  box-sizing border-box
+  margin 0
+  padding 0 26px 0 $rt_space_sm
+  border 1px solid $rt_border
+  border-radius $rt_radius_sm
+  background-color $rt_bg
+  background-image linear-gradient(45deg, transparent 50%, $rt_text_muted 50%), linear-gradient(135deg, $rt_text_muted 50%, transparent 50%)
+  background-repeat no-repeat
+  background-position calc(100% - 13px) 50%, calc(100% - 8px) 50%
+  background-size 5px 5px, 5px 5px
+  font inherit
+  font-size $rt_font_size
+  color $rt_text
+  cursor pointer
+  outline none
+  transition border-color $rt_transition, box-shadow $rt_transition
+
+  &:hover
+    border-color $rt_text_disabled
+
+  &:focus-visible
+    border-color $rt_text_muted
+    box-shadow inset 0 0 0 1px $rt_text_muted
+
+  &:disabled
+    background-color $rt_bg_subtle
+    border-color $rt_border_subtle
+    color $rt_text_disabled
+    cursor default
+
+.rt-select--small .rt-select__select
+  height $rt_row_height
+
+.rt-select--medium .rt-select__select
+  height 32px
+
+.rt-select--full-width .rt-select__select
+  width 100%
+
+.rt-select__help
+  font-size $rt_font_size_micro
+  line-height 1.4
+  color $rt_text_muted
+
+.rt-select--error
+  .rt-select__select
+    border-color $rt_destructive
+
+  .rt-select__help
+    color $rt_destructive

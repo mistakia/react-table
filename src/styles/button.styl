@@ -65,3 +65,37 @@
   cursor pointer
   &:hover
     box-shadow $rt_frame_shadow
+
+// Subtle (modal cancel, add-row). A resting box the ghost treatment does not
+// have, for an action that sits in a footer or below a list rather than among
+// the toolbar triggers. The muted ink keeps it a step below the primary.
+.rt-button--subtle
+  border-color $rt_border
+  background-color $rt_bg_subtle
+  color $rt_text_muted
+
+  &:hover
+    border-color $rt_border
+    background-color $rt_bg_hover_strong
+    color $rt_text
+
+  &:disabled:hover
+    border-color $rt_border
+    background-color $rt_bg_subtle
+
+// Primary action (modal save). The same box as subtle in full ink and the
+// larger action size -- emphasis by weight and border, never a colour fill. A
+// consumer who wants a branded primary overrides the tokens, not this rule.
+.rt-button--primary
+  border-color $rt_border
+  background-color $rt_bg_subtle
+  color $rt_text
+  font-size $rt_font_size_md
+
+  &:hover
+    border-color $rt_border
+    background-color $rt_bg_hover_strong
+
+  &:disabled:hover
+    border-color $rt_border
+    background-color $rt_bg_subtle

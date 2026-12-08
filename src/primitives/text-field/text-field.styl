@@ -1,0 +1,123 @@
+@import '../../styles/tokens'
+
+.rt-text-field
+  display inline-flex
+  flex-direction column
+  gap $rt_space_xs
+  min-width 0
+  vertical-align top
+
+.rt-text-field--full-width
+  display flex
+  width 100%
+
+// The micro-caption over the box.
+.rt-text-field__label
+  font-size $rt_font_size_micro
+  font-weight $rt_font_weight_label
+  line-height 1.3
+  color $rt_text_muted
+
+// THE BORDERED BOX, a wrapper holding the input between its adornments.
+// `:focus-within` matches the box when the input inside it has focus. Focus is
+// an ink border thickened by a 1px inset of the same neutral -- a border that
+// only changes shade is too faint to find, and STYLE.md § Inputs rules out a
+// chromatic ring.
+.rt-text-field__box
+  display flex
+  align-items center
+  box-sizing border-box
+  background-color $rt_bg
+  border 1px solid $rt_border
+  border-radius $rt_radius_sm
+  transition border-color $rt_transition, box-shadow $rt_transition
+
+  &:hover
+    border-color $rt_text_disabled
+
+  &:focus-within
+    border-color $rt_text_muted
+    box-shadow inset 0 0 0 1px $rt_text_muted
+
+.rt-text-field--small .rt-text-field__box
+  min-height $rt_row_height
+
+.rt-text-field--medium .rt-text-field__box
+  min-height 32px
+
+// The text inside the box. No border and no ground of its own: the box draws
+// both. `font` is set in full because an input and a textarea inherit neither
+// face nor size from the page on any browser.
+.rt-text-field__input
+  flex 1
+  min-width 0
+  width 100%
+  margin 0
+  padding 0 $rt_space_sm
+  border none
+  background transparent
+  font inherit
+  font-size $rt_font_size
+  line-height 1.4
+  color $rt_text
+  outline none
+
+  &::placeholder
+    color $rt_text_disabled
+    opacity 1
+
+  &:disabled
+    color $rt_text_disabled
+    cursor default
+
+.rt-text-field--medium .rt-text-field__input
+  padding 0 10px
+
+// A textarea sizes itself to its text (text-field.js), so the reader has no
+// handle to drag and nothing to scroll.
+textarea.rt-text-field__input
+  padding $rt_row_padding_y $rt_space_sm
+  resize none
+  overflow hidden
+  align-self stretch
+  box-sizing border-box
+
+.rt-text-field__adornment
+  display flex
+  align-items center
+  flex none
+  color $rt_text_muted
+  font-size $rt_font_size
+
+  &:first-child
+    padding-left $rt_space_sm
+
+  &:last-child
+    padding-right $rt_space_xs
+
+  // Text beside the input, not a glyph: a unit before a value sits against it,
+  // so the input gives up its own left padding.
+  + .rt-text-field__input
+    padding-left $rt_space_xs
+
+.rt-text-field__help
+  font-size $rt_font_size_micro
+  line-height 1.4
+  color $rt_text_muted
+
+.rt-text-field--error
+  .rt-text-field__box
+  .rt-text-field__box:hover
+  .rt-text-field__box:focus-within
+    border-color $rt_destructive
+
+  .rt-text-field__box:focus-within
+    box-shadow inset 0 0 0 1px $rt_destructive
+
+  .rt-text-field__help
+    color $rt_destructive
+
+.rt-text-field--disabled .rt-text-field__box
+  background-color $rt_bg_subtle
+  border-color $rt_border_subtle
+  cursor default

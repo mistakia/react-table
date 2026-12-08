@@ -1,0 +1,15 @@
+@import '../../styles/tokens'
+
+// The patterns themselves live in src/styles/button.styl; this file holds only
+// the sizes the primitive adds on top of them.
+
+// A row-height button for dense panels (filter rows, menu footers), where the
+// 32px toolbar height would push the row taller than its neighbours.
+.rt-button--small
+  height 24px
+  padding 0 $rt_space_xs
+  font-size $rt_font_size_sm
+
+.rt-button--full-width
+  display flex
+  width 100%
