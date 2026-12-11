@@ -133,44 +133,36 @@ const TableCell = ({ getValue, column, row, table }) => {
     is_grouped &&
     column.parent.columns[column.parent.columns.length - 1].id === column.id
 
+  // The wash reads the column's `better`, resolved per instance: the high
+  // tint on the subject's good-news end, the low tint on the other, nothing
+  // on a column with no better end or none declared. Breakpoints arrive
+  // ascending whichever way the column points, so direction is decided here
+  // and only here.
+  const better = column.columnDef.better
   const color = useMemo(() => {
+    if (better !== 'high' && better !== 'low') return undefined
     const key = enable_duplicate_column_ids
       ? `${column.columnDef.accessorKey}_${column_index}`
       : column.columnDef.accessorKey
     const percentile = percentiles[key]
-    const is_reversed = column.columnDef.reverse_percentiles
+    if (!percentile || value == null || Number.isNaN(value)) return undefined
 
-    if (percentile && value != null && !Number.isNaN(value)) {
-      if (is_reversed ? value > percentile.p25 : value < percentile.p25) {
-        const max_percent =
-          Math.max(
-            0,
-            is_reversed
-              ? (value - percentile.p25) /
-                  (percentile.min - percentile.p25) /
-                  1.5
-              : (percentile.p25 - value) /
-                  (percentile.p25 - percentile.min) /
-                  1.5
-          ) || 0
-        return heat_wash('--rt-heat-low', max_percent)
-      } else {
-        const max_percent =
-          Math.max(
-            0,
-            is_reversed
-              ? (percentile.p75 - value) /
-                  (percentile.p75 - percentile.max) /
-                  1.5
-              : (value - percentile.p75) /
-                  (percentile.max - percentile.p75) /
-                  1.5
-          ) || 0
-        return heat_wash('--rt-heat-high', max_percent)
-      }
+    // How far past a quartile toward its extreme, damped so only the far
+    // tail reaches full strength.
+    const reach = (distance, span) => Math.max(0, distance / span / 1.5) || 0
+    const below = reach(percentile.p25 - value, percentile.p25 - percentile.min)
+    const above = reach(value - percentile.p75, percentile.max - percentile.p75)
+    if (value < percentile.p25) {
+      return heat_wash(
+        better === 'low' ? '--rt-heat-high' : '--rt-heat-low',
+        below
+      )
     }
-    return undefined
-  }, [percentiles, column.id, value, column.columnDef.reverse_percentiles])
+    return heat_wash(
+      better === 'low' ? '--rt-heat-low' : '--rt-heat-high',
+      above
+    )
+  }, [percentiles, column.id, value, better])
 
   // Let a column (or the table) decide what a missing cell shows. When value is
   // null/undefined, defer to column.columnDef.render_null (else

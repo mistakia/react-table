@@ -23,6 +23,7 @@ const BarChartRowsPanel = ({
   bar_chart_options,
   row_count,
   total_row_count,
+  better = null,
   on_change
 }) => {
   const [is_open, set_is_open] = React.useState(false)
@@ -32,6 +33,10 @@ const BarChartRowsPanel = ({
   const rank_window =
     bar_chart_options.rank_window === 'bottom' ? 'bottom' : 'top'
   const is_truncated = row_count < total_row_count
+  // The top of the ranking is the column's better end, which is its LOWEST
+  // values when less is the subject's good news.
+  const top_end = better === 'low' ? 'lowest' : 'highest'
+  const bottom_end = better === 'low' ? 'highest' : 'lowest'
 
   // Presets highlight against the EFFECTIVE limit, not the stored field. On a
   // default chart the field is absent, so comparing against it left every
@@ -136,7 +141,7 @@ const BarChartRowsPanel = ({
         <div className='bar-chart-rows-popover' role='group' aria-label='Rows'>
           <p className='bar-chart-rows-readout'>
             {is_truncated
-              ? `Drawing ${rank_window === 'bottom' ? 'the lowest' : 'the highest'} ${row_count} of ${total_row_count} rows.`
+              ? `Drawing the ${rank_window === 'bottom' ? bottom_end : top_end} ${row_count} of ${total_row_count} rows.`
               : `Drawing all ${total_row_count} rows.`}
           </p>
 
@@ -211,6 +216,7 @@ BarChartRowsPanel.propTypes = {
   bar_chart_options: PropTypes.object.isRequired,
   row_count: PropTypes.number.isRequired,
   total_row_count: PropTypes.number.isRequired,
+  better: PropTypes.oneOf(['high', 'low', 'none']),
   on_change: PropTypes.func.isRequired
 }
 

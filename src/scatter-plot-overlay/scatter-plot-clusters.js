@@ -119,7 +119,7 @@ const run_clustering = ({ cluster_count, cluster_fn, points }) => {
  * Cluster the plotted points per scatter_plot_options.
  *
  * Clusters are ordered best-first by a direction-aware score: an axis whose
- * column sets reverse_percentiles counts lower values as better. Natural
+ * column declares better: 'low' counts lower values as better. Natural
  * breaks order by the clustered value; k-means by the combined standardized
  * centroid. The order is what makes tier numbering and positional
  * cluster_names stable.

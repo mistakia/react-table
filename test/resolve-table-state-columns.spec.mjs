@@ -40,7 +40,7 @@ const all_columns = {
     column_id: 'formatted',
     column_name: 'formatted',
     fixed: (params) => (params.rate ? 2 : 0),
-    reverse_percentiles: (params) => Boolean(params.lower_is_better)
+    better: (params) => (params.lower_is_better ? 'low' : 'high')
   }
 }
 
@@ -119,7 +119,7 @@ describe('resolve_table_state_columns', () => {
     expect(supported_row_axes([columns[1]])).to.deep.equal([])
   })
 
-  it('resolves fixed and reverse_percentiles per instance', () => {
+  it('resolves fixed and better per instance', () => {
     const columns = resolve_table_state_columns({
       table_state: {
         columns: [
@@ -131,9 +131,9 @@ describe('resolve_table_state_columns', () => {
     })
 
     expect(columns[0].fixed).to.equal(2)
-    expect(columns[0].reverse_percentiles).to.equal(false)
+    expect(columns[0].better).to.equal('high')
     expect(columns[1].fixed).to.equal(0)
-    expect(columns[1].reverse_percentiles).to.equal(true)
+    expect(columns[1].better).to.equal('low')
   })
 
   it('indexes columns after the prefix columns and skips unknown ids', () => {

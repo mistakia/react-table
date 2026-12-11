@@ -26,6 +26,7 @@ export const BAR_CHART_MOUNT_ANIMATION_MS = 500
 const BarChartOverlay = ({
   data,
   column = {},
+  column_params = null,
   accessor_path,
   get_label = () => '',
   get_color = null,
@@ -76,6 +77,7 @@ const BarChartOverlay = ({
       data,
       accessor_path,
       column,
+      column_params,
       get_label,
       get_color,
       get_image,
@@ -110,6 +112,7 @@ const BarChartOverlay = ({
     data,
     accessor_path,
     column,
+    column_params,
     get_label,
     get_color,
     get_image,
@@ -153,6 +156,7 @@ const BarChartOverlay = ({
           bar_chart_options={local_options}
           row_count={chart_options.custom.row_count}
           total_row_count={chart_options.custom.total_row_count}
+          better={chart_options.custom.better}
           on_change={handle_options_change}
           on_download_png={handle_download_png}
         />
@@ -177,6 +181,7 @@ const BarChartOverlay = ({
 BarChartOverlay.propTypes = {
   data: PropTypes.array.isRequired,
   column: PropTypes.object,
+  column_params: PropTypes.object,
   accessor_path: PropTypes.string,
   get_label: PropTypes.func,
   get_color: PropTypes.func,

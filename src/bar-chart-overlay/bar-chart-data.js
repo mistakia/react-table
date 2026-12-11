@@ -20,12 +20,16 @@ export const filter_bar_rows = ({ data, accessor_path }) =>
     return isFinite(Number(raw))
   })
 
-// Ascending, so the chart reads left-to-right worst-to-best like the reference.
-// Ties break on label to keep the order stable across re-renders rather than
-// leaving it to the sort implementation.
-export const sort_bar_rows = ({ rows, accessor_path, get_label }) =>
+// Worst to best, so the chart reads left-to-right like the reference and the
+// best end is always the TAIL. Which end is best is the column's `better`:
+// ascending for 'high', descending for 'low', and ascending for a column with
+// no better end, whose tail is then simply the most. Ties break on label to
+// keep the order stable across re-renders rather than leaving it to the sort
+// implementation.
+export const sort_bar_rows = ({ rows, accessor_path, get_label, better }) =>
   [...rows].sort((a, b) => {
-    const delta = Number(a[accessor_path]) - Number(b[accessor_path])
+    const ascending = Number(a[accessor_path]) - Number(b[accessor_path])
+    const delta = better === 'low' ? -ascending : ascending
     if (delta !== 0) return delta
     return String(get_label(a) ?? '').localeCompare(String(get_label(b) ?? ''))
   })
@@ -37,8 +41,8 @@ export const sort_bar_rows = ({ rows, accessor_path, get_label }) =>
 // a solid smear of overlapping logos and a diagonal band of category labels.
 export const DEFAULT_BAR_CHART_ROW_LIMIT = 40
 
-// Which END of the ranking survives the cap. Rows arrive sorted ascending, so
-// the best values are at the TAIL: `top` keeps the tail, `bottom` the head.
+// Which END of the ranking survives the cap. Rows arrive sorted worst to best,
+// so the best values are at the TAIL: `top` keeps the tail, `bottom` the head.
 // Nothing here elides a middle. A ranked bar chart with a gap in its axis
 // invites the reader to compare two bars that are not adjacent in rank, which
 // is the one thing this chart type is supposed to make impossible.
@@ -208,16 +212,20 @@ export const compute_axis_extremes = ({
 //
 // Natural breaks is exact 1-D clustering, so every tier is a contiguous run of
 // values and, the rows being sorted by value, a contiguous run of bars. Its
-// cluster indices ascend with value; the ranking's best end is the highest
-// value, so the numbering is flipped to put Tier 1 there. Fewer tiers than
+// cluster indices ascend with value, so the numbering puts Tier 1 on the
+// column's better end: the highest cluster for 'high', the lowest for 'low'.
+// A column with no better end, or none declared, has no tiers, since a tier
+// ladder claims one end is better. Fewer tiers than
 // asked are drawn when the bars hold fewer distinct values, since a tier of
 // identical bars split in two is a break with no gap behind it.
 export const DEFAULT_TIER_COUNT = 5
 
 export const derive_bar_tiers = ({
   values,
+  better,
   tier_count = DEFAULT_TIER_COUNT
 }) => {
+  if (better !== 'high' && better !== 'low') return null
   const distinct_count = new Set(values).size
   const effective_count = Math.min(tier_count, distinct_count)
   if (effective_count < 2) return null
@@ -231,7 +239,8 @@ export const derive_bar_tiers = ({
 
   const tiers = []
   result.assignments.forEach((cluster_index, category_index) => {
-    const tier_number = effective_count - cluster_index
+    const tier_number =
+      better === 'low' ? cluster_index + 1 : effective_count - cluster_index
     const current = tiers[tiers.length - 1]
     if (current && current.tier_number === tier_number) {
       current.end_index = category_index
@@ -261,11 +270,17 @@ export const derive_bar_chart_data = ({
   value_decimals_override = null,
   row_limit,
   rank_window = 'top',
+  better = null,
   include_average_in_extremes = true,
   tier_count = null
 }) => {
   const filtered = filter_bar_rows({ data, accessor_path })
-  const ranked = sort_bar_rows({ rows: filtered, accessor_path, get_label })
+  const ranked = sort_bar_rows({
+    rows: filtered,
+    accessor_path,
+    get_label,
+    better
+  })
   const rows = select_rank_window({ rows: ranked, row_limit, rank_window })
   const values = rows.map((row) => Number(row[accessor_path]))
 
@@ -313,6 +328,6 @@ export const derive_bar_chart_data = ({
     }),
     has_negative_values: values.some((value) => value < 0),
     // null when tiers are off, and when the bars cannot form two of them.
-    tiers: tier_count ? derive_bar_tiers({ values, tier_count }) : null
+    tiers: tier_count ? derive_bar_tiers({ values, better, tier_count }) : null
   }
 }

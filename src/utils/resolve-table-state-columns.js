@@ -8,7 +8,8 @@
 // still works unchanged.
 //
 // Per-instance fields:
-//   - reverse_percentiles: which end of the range counts as good
+//   - better: which end of the range is the row subject's good news, 'high',
+//     'low' or 'none' (a figure with no better end is never washed)
 //   - fixed: decimal places, since the same measure rendered as a count wants an
 //     integer where the rate wants two places, and both can sit in one table
 //   - row_axes: which splits the column can be broken out along, since whether
@@ -37,10 +38,7 @@ export default function resolve_table_state_columns({
     columns.push({
       ...column_def,
       index: starting_index,
-      reverse_percentiles: resolve_field(
-        column_def.reverse_percentiles,
-        column_params
-      ),
+      better: resolve_field(column_def.better, column_params),
       fixed: resolve_field(column_def.fixed, column_params),
       row_axes: resolve_field(column_def.row_axes, column_params),
       row_axis_domain: resolve_field(column_def.row_axis_domain, column_params)

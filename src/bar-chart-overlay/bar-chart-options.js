@@ -4,6 +4,7 @@ import {
   format_bar_value
 } from './bar-chart-data.js'
 import { CHART_COLOR_DEFAULTS } from '../utils/chart-colors.js'
+import { resolve_field } from '../utils/resolve-table-state-columns.js'
 
 export const BAR_LABEL_FONT_SIZE = 10
 export const BAR_LOGO_SIZE = 26
@@ -22,6 +23,7 @@ export const build_bar_chart_options = ({
   data,
   accessor_path,
   column = {},
+  column_params = null,
   get_label = () => '',
   get_color = null,
   get_image = null,
@@ -38,6 +40,11 @@ export const build_bar_chart_options = ({
   const rank_window =
     bar_chart_options.rank_window === 'bottom' ? 'bottom' : 'top'
 
+  // Which end of the column is the row subject's good news, read under the
+  // charted instance's params: it decides which end is "top" and where Tier 1
+  // sits.
+  const better = resolve_field(column.better, column_params || {})
+
   const derived = derive_bar_chart_data({
     data,
     accessor_path,
@@ -51,6 +58,7 @@ export const build_bar_chart_options = ({
     // uncapped one.
     row_limit: bar_chart_options.row_limit,
     rank_window,
+    better,
     include_average_in_extremes: bar_chart_options.show_average_line !== false,
     tier_count:
       bar_chart_options.show_tiers === true
@@ -375,6 +383,7 @@ export const build_bar_chart_options = ({
       is_truncated,
       scope_text,
       rank_window,
+      better,
       average,
       value_decimals,
       tiers

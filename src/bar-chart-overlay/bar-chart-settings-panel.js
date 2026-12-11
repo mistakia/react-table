@@ -199,6 +199,7 @@ const BarChartSettingsPanel = ({
   bar_chart_options,
   row_count,
   total_row_count,
+  better = null,
   on_change,
   on_download_png
 }) => {
@@ -237,15 +238,17 @@ const BarChartSettingsPanel = ({
   // wrong in one of the two modes. Phrased as where the HIGHEST value lands,
   // not as where the ranking "starts": a reader cannot tell whether a ranking
   // starts at its first bar or at its top rank, and on this chart those are
-  // opposite ends.
+  // opposite ends. The top of the ranking is the LOWEST value on a column
+  // whose subject is better for less.
+  const top_value = better === 'low' ? 'lowest' : 'highest'
   const reverse_title =
     orientation === 'horizontal'
       ? reverse_category_axis
-        ? 'Put the highest value at the bottom'
-        : 'Put the highest value at the top'
+        ? `Put the ${top_value} value at the bottom`
+        : `Put the ${top_value} value at the top`
       : reverse_category_axis
-        ? 'Put the highest value on the right'
-        : 'Put the highest value on the left'
+        ? `Put the ${top_value} value on the right`
+        : `Put the ${top_value} value on the left`
 
   const toggle = (key) =>
     on_change({
@@ -286,6 +289,7 @@ const BarChartSettingsPanel = ({
         bar_chart_options={bar_chart_options}
         row_count={row_count}
         total_row_count={total_row_count}
+        better={better}
         on_change={on_change}
       />
       <span className='toolbar-divider' aria-hidden='true' />
@@ -354,6 +358,7 @@ BarChartSettingsPanel.propTypes = {
   bar_chart_options: PropTypes.object.isRequired,
   row_count: PropTypes.number.isRequired,
   total_row_count: PropTypes.number.isRequired,
+  better: PropTypes.oneOf(['high', 'low', 'none']),
   on_change: PropTypes.func.isRequired,
   on_download_png: PropTypes.func.isRequired
 }

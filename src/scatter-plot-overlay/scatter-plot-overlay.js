@@ -345,22 +345,24 @@ const ScatterPlotOverlay = ({
     export_chart_png(chart_instance_ref.current)
   }
 
-  // A column may declare reverse_percentiles as a function of its params. A
-  // reversed column (lower is better) renders on a reversed axis, so better is
-  // always up and to the right, and the tier grid orients to match.
-  const x_reversed = Boolean(
-    resolve_field(x_column.reverse_percentiles, x_column_params || {})
-  )
-  const y_reversed = Boolean(
-    resolve_field(y_column.reverse_percentiles, y_column_params || {})
-  )
+  // A column declares `better` ('high', 'low' or 'none'), possibly as a
+  // function of its params. A 'low' column (less is the row subject's good
+  // news) renders on a reversed axis, so better is always up and to the
+  // right, and the tier grid orients to match. An axis with no better end
+  // gets no tier grid, since the grid claims one corner is best.
+  const x_better = resolve_field(x_column.better, x_column_params || {})
+  const y_better = resolve_field(y_column.better, y_column_params || {})
+  const x_reversed = x_better === 'low'
+  const y_reversed = y_better === 'low'
+  const is_tier_grid_meaningful = x_better !== 'none' && y_better !== 'none'
 
   // Highcharts takes resolved colours, so they are read again when the host's
   // theme changes, and the chart is keyed to the theme below.
   const theme = use_host_theme()
   const colors = React.useMemo(() => resolve_chart_colors(), [theme])
 
-  const show_tier_grid = local_scatter_plot_options.show_tier_grid
+  const show_tier_grid =
+    local_scatter_plot_options.show_tier_grid && is_tier_grid_meaningful
   const tier_series = React.useMemo(
     () =>
       show_tier_grid

@@ -1314,6 +1314,7 @@ export default function Table({
         <BarChartOverlay
           data={data}
           column={bar_chart.column}
+          column_params={bar_chart.column_params}
           accessor_path={bar_chart.accessor_path}
           get_label={get_bar_chart_label}
           get_image={get_bar_chart_image}
