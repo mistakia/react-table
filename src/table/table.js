@@ -51,6 +51,7 @@ import Icon from '../primitives/icon/index.js'
 import ProgressBar from '../primitives/progress-bar/index.js'
 import Tooltip from '../primitives/tooltip/index.js'
 
+import { strip_params_disabled_by_param_values } from '#src/utils/is-param-definition-enabled.js'
 import '../styles/table-popper.styl'
 import '../styles/table-expanding-control-container.styl'
 import '../styles/table-control-column-item.styl'
@@ -331,6 +332,16 @@ export default function Table({
         where && where.forEach(remove_disabled_params)
       }
 
+      // A param withdrawn by a sibling's value is stripped, not just hidden.
+      columns &&
+        columns.forEach((item) =>
+          strip_params_disabled_by_param_values({ item, all_columns })
+        )
+      where &&
+        where.forEach((item) =>
+          strip_params_disabled_by_param_values({ item, all_columns })
+        )
+
       // A filter on a row axis means nothing once that axis is gone, and left
       // in place it would sit in `where` with no header to show or clear it.
       if (where) {
@@ -373,7 +384,7 @@ export default function Table({
         }
       )
     },
-    [selected_view, on_view_change, row_axis_values]
+    [selected_view, on_view_change, row_axis_values, all_columns]
   )
 
   const is_table_state_changed = useMemo(

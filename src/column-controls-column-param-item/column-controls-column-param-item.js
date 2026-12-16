@@ -22,7 +22,8 @@ const ColumnControlsColumnParamItem = ({
     !is_param_definition_enabled({
       param_definition: column_param_definition,
       row_axes,
-      row_grain
+      row_grain,
+      selected_params: column.selected_params
     })
   ) {
     return null

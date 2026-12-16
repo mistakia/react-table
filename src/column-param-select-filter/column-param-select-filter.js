@@ -5,15 +5,29 @@ import TextField from '../primitives/text-field/index.js'
 import FilterBase from '#src/filter-base'
 import SelectPickerPanel from '#src/select-picker-panel'
 import { format_column_params } from '#src/utils/format-column-params.js'
+import { filter_param_values_for_row_grain } from '#src/utils/is-param-definition-enabled.js'
 
 export default function ColumnParamSelectFilter({
   column_param_name,
-  column_param_definition,
+  column_param_definition: declared_param_definition,
   selected_param_values,
   handle_change = () => {},
   mixed_state = false,
-  row_axes = []
+  row_axes = [],
+  row_grain = null
 }) {
+  // Values the active grain cannot answer are not offered.
+  const column_param_definition = Array.isArray(
+    declared_param_definition?.values
+  )
+    ? {
+        ...declared_param_definition,
+        values: filter_param_values_for_row_grain({
+          values: declared_param_definition.values,
+          row_grain
+        })
+      }
+    : declared_param_definition
   const label = column_param_definition?.label || column_param_name
   const single = is_single_select({ column_param_definition, row_axes })
   const default_value = column_param_definition?.default_value
@@ -494,5 +508,6 @@ ColumnParamSelectFilter.propTypes = {
   column_param_definition: PropTypes.object,
   selected_param_values: PropTypes.array,
   mixed_state: PropTypes.bool,
-  row_axes: PropTypes.array
+  row_axes: PropTypes.array,
+  row_grain: PropTypes.string
 }
