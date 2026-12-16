@@ -7,7 +7,10 @@ import {
 } from '../src/utils/resolve-chart-column.js'
 
 const all_columns = {
-  player_rest_of_season_points: { column_id: 'player_rest_of_season_points' },
+  player_rest_of_season_points: {
+    column_id: 'player_rest_of_season_points',
+    header_label: (params) => `ROS ${params.year || ''}`.trim()
+  },
   player_age: { column_id: 'player_age' }
 }
 
@@ -59,9 +62,18 @@ describe('resolve_chart_column', () => {
       column_id: 'player_rest_of_season_points',
       column_index: 1
     })
-    expect(resolved.column).to.equal(all_columns.player_rest_of_season_points)
+    expect(resolved.column.column_id).to.equal('player_rest_of_season_points')
     expect(resolved.accessor_path).to.equal('player_rest_of_season_points')
     expect(resolved.column_params).to.deep.equal({ year: 2026 })
+  })
+
+  it('resolves the column definition under the charted instance params', () => {
+    const resolved = resolve({
+      column_id: 'player_rest_of_season_points',
+      column_index: 1
+    })
+    expect(resolved.column.header_label).to.equal('ROS 2026')
+    expect(resolved.column.instance_params).to.deep.equal({ year: 2026 })
   })
 
   it('treats a missing column_index as the first occurrence', () => {

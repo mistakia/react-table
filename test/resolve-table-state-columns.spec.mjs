@@ -36,6 +36,12 @@ const all_columns = {
     row_axes: ['year', 'week']
   },
   no_axes: { column_id: 'no_axes', column_name: 'no_axes' },
+  measured: {
+    column_id: 'measured',
+    column_name: 'measured',
+    header_label: (params) =>
+      params.team_game_metric === 'points' ? 'POINTS' : 'MARGIN'
+  },
   formatted: {
     column_id: 'formatted',
     column_name: 'formatted',
@@ -150,5 +156,27 @@ describe('resolve_table_state_columns', () => {
       'no_axes'
     ])
     expect(columns.map((column) => column.index)).to.deep.equal([2, 3])
+  })
+
+  it('resolves header_label per instance and carries the instance params', () => {
+    const columns = resolve_table_state_columns({
+      table_state: {
+        columns: [
+          { column_id: 'measured', params: { team_game_metric: 'points' } },
+          'measured',
+          'plain'
+        ]
+      },
+      all_columns
+    })
+    expect(columns.map((column) => column.header_label)).to.deep.equal([
+      'POINTS',
+      'MARGIN',
+      undefined
+    ])
+    expect(columns[0].instance_params).to.deep.equal({
+      team_game_metric: 'points'
+    })
+    expect(columns[1].instance_params).to.deep.equal({})
   })
 })

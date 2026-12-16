@@ -62,14 +62,16 @@ const TableCell = ({ getValue, column, row, table }) => {
     : null
 
   let value
+  const value_key = enable_duplicate_column_ids
+    ? `${column.columnDef.accessorKey}_${column_index}`
+    : column.columnDef.accessorKey
 
   if (column.columnDef.is_split) {
     value = column.columnDef.format_row_axis_value
       ? column.columnDef.format_row_axis_value(row.original)
       : row.original[column.columnDef.id]
   } else if (enable_duplicate_column_ids) {
-    const accessor_path = `${column.columnDef.accessorKey}_${column_index}`
-    value = row.original[accessor_path]
+    value = row.original[value_key]
   } else {
     value = getValue()
   }
@@ -95,6 +97,9 @@ const TableCell = ({ getValue, column, row, table }) => {
     )
   }
 
+  // What the row holds, before the display coercions below turn it into text.
+  const raw_value = value
+
   if (value !== undefined && value !== null && typeof value === 'object') {
     value = 'invalid value'
   }
@@ -112,20 +117,57 @@ const TableCell = ({ getValue, column, row, table }) => {
     value = value.toFixed(fixed_places)
   }
 
+  // Let a column (or the table) decide what a missing cell shows. When value is
+  // null/undefined, defer to column.columnDef.render_null (else
+  // table.options.meta?.render_null), which receives the full row so it can
+  // disambiguate "no value" states. Without a hook, null renders blank as before.
+  //
+  // A present value may be shown as something other than itself: a column
+  // declares `format_value`, called with the instance's params and the row key
+  // the cell read, so a consumer can read sibling fields of the row and
+  // decide per instance. A record sorts and washes by its win percentage and
+  // displays as 6-7-0. Only the display changes: the wash above and the sort
+  // stay on the value, which is why this is not a `component`.
+  let display_value = value
+  if (value != null && column.columnDef.format_value) {
+    display_value = column.columnDef.format_value({
+      value: raw_value,
+      row,
+      column,
+      column_index,
+      column_params: column.columnDef.instance_params || {},
+      value_key,
+      table
+    })
+  }
+  if (value == null) {
+    const render_null =
+      column.columnDef.render_null || table.options.meta?.render_null
+    if (render_null) {
+      display_value = render_null({ value, row, column, column_index, table })
+    }
+  }
+
   const has_row_click = Boolean(table.options.meta?.has_row_click)
   const handle_click = useCallback(
     (event) => {
       // On a clickable table a plain click belongs to the row; Alt copies.
       if (has_row_click && !event?.altKey) return
       if (value !== undefined && value !== null) {
-        copy_to_clipboard(`${value}`).then((ok) => {
+        // What the reader sees, when it is text: a formatted record copies as
+        // 6-7-0, not as the win percentage it sorts by.
+        const copied =
+          typeof display_value === 'string' || typeof display_value === 'number'
+            ? display_value
+            : value
+        copy_to_clipboard(`${copied}`).then((ok) => {
           if (!ok) {
             console.error('Failed to copy text to clipboard')
           }
         })
       }
     },
-    [value, has_row_click]
+    [value, display_value, has_row_click]
   )
 
   const is_grouped = Boolean(column.parent?.columns.length)
@@ -141,10 +183,7 @@ const TableCell = ({ getValue, column, row, table }) => {
   const better = column.columnDef.better
   const color = useMemo(() => {
     if (better !== 'high' && better !== 'low') return undefined
-    const key = enable_duplicate_column_ids
-      ? `${column.columnDef.accessorKey}_${column_index}`
-      : column.columnDef.accessorKey
-    const percentile = percentiles[key]
+    const percentile = percentiles[value_key]
     if (!percentile || value == null || Number.isNaN(value)) return undefined
 
     // How far past a quartile toward its extreme, damped so only the far
@@ -163,19 +202,6 @@ const TableCell = ({ getValue, column, row, table }) => {
       above
     )
   }, [percentiles, column.id, value, better])
-
-  // Let a column (or the table) decide what a missing cell shows. When value is
-  // null/undefined, defer to column.columnDef.render_null (else
-  // table.options.meta?.render_null), which receives the full row so it can
-  // disambiguate "no value" states. Without a hook, null renders blank as before.
-  let display_value = value
-  if (value == null) {
-    const render_null =
-      column.columnDef.render_null || table.options.meta?.render_null
-    if (render_null) {
-      display_value = render_null({ value, row, column, column_index, table })
-    }
-  }
 
   return (
     <div
