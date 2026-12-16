@@ -6,6 +6,7 @@ import Popper from '../primitives/popper/index.js'
 import ColumnParamOverrideSection from '#src/column-param-override-section'
 import { get_string_from_object } from '#src/utils'
 
+import { filter_param_values_for_row_grain } from '#src/utils/is-param-definition-enabled.js'
 import './column-param-select-filter-with-overrides.styl'
 
 export default function ColumnParamSelectFilterWithOverrides({
@@ -28,7 +29,10 @@ export default function ColumnParamSelectFilterWithOverrides({
 
   const label = column_param_definition?.label || column_param_name
   const default_value = column_param_definition?.default_value
-  const values = column_param_definition?.values || []
+  const values = filter_param_values_for_row_grain({
+    values: column_param_definition?.values || [],
+    row_grain
+  })
 
   // Resolve current selected value
   const current_value = Array.isArray(selected_param_values)

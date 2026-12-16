@@ -33,11 +33,26 @@ const ParametersEditorItem = ({
   row_axes = [],
   row_grain = null
 }) => {
-  if (!is_param_definition_enabled({ param_definition, row_axes, row_grain })) {
-    return null
-  }
-
   if (!records.length) return null
+
+  // Under bulk edit a sibling-value gate withdraws the control only when it
+  // withdraws it from EVERY record, as a grain gate lifts when any record
+  // declares none: a control some selected column still takes stays offered.
+  const sibling_params_of = (record) =>
+    Object.fromEntries(
+      Object.keys(param_definition?.disable_on_param_values || {}).map(
+        (name) => [name, record.get_value(name)]
+      )
+    )
+  const is_enabled = records.some((record) =>
+    is_param_definition_enabled({
+      param_definition,
+      row_axes,
+      row_grain,
+      selected_params: sibling_params_of(record)
+    })
+  )
+  if (!is_enabled) return null
 
   const values = records.map((record) => record.get_value(param_name))
   const first = values[0]
