@@ -230,6 +230,14 @@ describe('TableCell format_value', () => {
     expect(received).to.equal(0.7059)
   })
 
+  it('keeps the default display, fixed included, when format_value returns undefined', async () => {
+    const container = await render_cell({
+      value: 2.345,
+      columnDef: { fixed: 1, format_value: () => undefined }
+    })
+    expect(container.querySelector('.cell-content').textContent).to.equal('2.3')
+  })
+
   it('is not called for a null cell, which render_null still owns', async () => {
     let called = false
     const container = await render_cell({
