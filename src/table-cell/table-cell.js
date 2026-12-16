@@ -128,9 +128,11 @@ const TableCell = ({ getValue, column, row, table }) => {
   // decide per instance. A record sorts and washes by its win percentage and
   // displays as 6-7-0. Only the display changes: the wash above and the sort
   // stay on the value, which is why this is not a `component`.
+  // A hook returning undefined leaves the default display, so a column that
+  // formats only some instances does not restate the default for the rest.
   let display_value = value
   if (value != null && column.columnDef.format_value) {
-    display_value = column.columnDef.format_value({
+    const formatted = column.columnDef.format_value({
       value: raw_value,
       row,
       column,
@@ -139,6 +141,7 @@ const TableCell = ({ getValue, column, row, table }) => {
       value_key,
       table
     })
+    if (formatted !== undefined) display_value = formatted
   }
   if (value == null) {
     const render_null =
