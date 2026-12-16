@@ -36,7 +36,8 @@ const render_cell = async ({
   value,
   columnDef = {},
   percentiles = {},
-  tableState = { sort: [] }
+  tableState = { sort: [] },
+  row_fields = {}
 }) => {
   const column = {
     id: 'stat',
@@ -55,7 +56,7 @@ const render_cell = async ({
     getState: () => tableState,
     options: { meta: {} }
   }
-  const row = { index: 0, original: { stat: value } }
+  const row = { index: 0, original: { stat: value, ...row_fields } }
   const context_value = {
     sticky_left: () => 0,
     is_sticky_column: () => false,
@@ -184,5 +185,64 @@ describe('TableCell row axis value', () => {
     expect(container.querySelector('.cell-content').textContent).to.equal(
       'POST 2'
     )
+  })
+})
+
+describe('TableCell format_value', () => {
+  // A record sorts and washes by its win percentage and reads as W-L-T: the
+  // display changes, the value the wash and sort see does not.
+  const record_column = {
+    better: 'high',
+    fixed: 1,
+    instance_params: { team_game_metric: 'record' },
+    format_value: ({ value, row, column_params, value_key }) =>
+      column_params.team_game_metric === 'record'
+        ? ['wins', 'losses', 'ties']
+            .map((part) => row.original[`${value_key}_${part}`])
+            .join('-')
+        : value
+  }
+  const record_fields = { stat_wins: 12, stat_losses: 5, stat_ties: 0 }
+
+  it('displays what format_value returns, reading sibling row fields and the instance params', async () => {
+    const container = await render_cell({
+      value: 0.7059,
+      columnDef: record_column,
+      row_fields: record_fields
+    })
+    expect(container.querySelector('.cell-content').textContent).to.equal(
+      '12-5-0'
+    )
+  })
+
+  it('hands format_value the raw number, not the fixed string', async () => {
+    let received
+    await render_cell({
+      value: 0.7059,
+      columnDef: {
+        fixed: 1,
+        format_value: ({ value }) => {
+          received = value
+          return 'x'
+        }
+      }
+    })
+    expect(received).to.equal(0.7059)
+  })
+
+  it('is not called for a null cell, which render_null still owns', async () => {
+    let called = false
+    const container = await render_cell({
+      value: null,
+      columnDef: {
+        format_value: () => {
+          called = true
+          return 'x'
+        },
+        render_null: () => 'BYE'
+      }
+    })
+    expect(called).to.equal(false)
+    expect(container.querySelector('.cell-content').textContent).to.equal('BYE')
   })
 })

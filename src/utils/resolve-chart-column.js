@@ -1,3 +1,5 @@
+import { resolve_column_instance } from './resolve-table-state-columns.js'
+
 // A chart column is persisted as `{ column_id, column_index }`, the identity
 // sort already uses, and everything a chart draws from is derived here from the
 // live table rather than copied at selection time. A copy went stale the moment
@@ -61,7 +63,13 @@ export const resolve_chart_column = ({
       ? table_state_entry.params || null
       : null
 
-  return { column, accessor_path, column_params }
+  // The instance, not the bare definition: a header_label or better declared
+  // as a function of params must reach the chart resolved.
+  return {
+    column: resolve_column_instance(column, column_params || {}),
+    accessor_path,
+    column_params
+  }
 }
 
 export default resolve_chart_column
