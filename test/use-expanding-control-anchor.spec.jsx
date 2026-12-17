@@ -104,4 +104,59 @@ describe('use_expanding_control_anchor', () => {
     expect(control.style.transform).to.equal('translateX(0px)')
     expect(control.style.maxHeight).to.equal('')
   })
+
+  describe('consumer left rail (--rt-viewport-inset-left)', () => {
+    // jsdom's getComputedStyle does not surface custom properties, so the rail
+    // is served through the same call the hook makes; the browser pass against
+    // league's build is what proves the real cascade.
+    const real_get_computed_style = window.getComputedStyle
+    afterEach(() => {
+      window.getComputedStyle = real_get_computed_style
+    })
+
+    const open_at = async (inset, open_width) => {
+      const container = make_container()
+      window.getComputedStyle = (element, ...rest) => {
+        const style = real_get_computed_style.call(window, element, ...rest)
+        return {
+          getPropertyValue: (name) =>
+            name === '--rt-viewport-inset-left'
+              ? inset || ''
+              : style.getPropertyValue(name)
+        }
+      }
+      await render(<Probe is_open open_width={open_width} />, container)
+      const control = get_control(container)
+      // The test container sits at x=0, so the translate IS the open left edge.
+      const left = parseInt(control.style.transform.match(/(-?\d+)px/)[1], 10)
+      return { control, left }
+    }
+
+    // The control: with no rail declared the panel is centered on the window
+    // and keeps the width its stylesheet gives it. Without this the two cases
+    // below could pass against a hook that always shifts.
+    it('centers on the window and leaves the width alone with no rail', async () => {
+      const { control, left } = await open_at(null, 600)
+      expect(left).to.equal(Math.round((window.innerWidth - 600) / 2))
+      expect(control.style.width).to.equal('')
+    })
+
+    // The defect: a panel wider than the room beside the rail centered on the
+    // window and its left edge landed under the rail.
+    it('never starts left of the rail', async () => {
+      const { left } = await open_at('250px', 900)
+      expect(left).to.be.at.least(250)
+    })
+
+    it('narrows a panel that no longer fits beside the rail', async () => {
+      const { control, left } = await open_at('250px', 900)
+      const width = parseInt(control.style.width, 10)
+      expect(left + width).to.be.at.most(window.innerWidth)
+    })
+
+    it('does not narrow a panel that already fits beside the rail', async () => {
+      const { control } = await open_at('250px', 400)
+      expect(control.style.width).to.equal('')
+    })
+  })
 })

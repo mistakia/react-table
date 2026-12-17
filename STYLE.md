@@ -128,6 +128,14 @@ outright in either order. `yarn test` fails if the `:where()` is removed.
 | `--rt-button-hover-bg-strong` | `#b3b3b3`                                                              | Button hover, strong                                             |
 | `--rt-transition`             | `150ms ease`                                                           | Color/background/border transitions                              |
 
+`--rt-viewport-inset-left` (default `0px`) is the one layout input rather than a
+colour: the width of a rail the host keeps along the window's left edge. The
+expanded Filter, Columns and Row axes panels are `fixed` and centered on the
+window, so a host with a side rail declares it on an ancestor of the table and
+the panel never starts left of it, narrowing when it would otherwise run past
+the right edge (`src/utils/use-expanding-control-anchor.js`). Declare it only
+while the rail is actually shown.
+
 The `--rt-chart-*` tokens colour the bar chart and scatter plot overlays.
 Highcharts parses colours itself, so the overlays resolve them from script
 (`src/utils/chart-colors.js`) and rebuild the chart when `data-theme` on
